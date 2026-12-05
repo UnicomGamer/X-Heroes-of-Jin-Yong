@@ -2,13 +2,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace JyGame
 {
 	public class ModEditorResourceManager
 	{
-		private static AudioClip acCache = null;
-
 		public static Dictionary<string, string> sprites = new Dictionary<string, string>();
 
 		public static Dictionary<string, string> audios = new Dictionary<string, string>();
@@ -72,22 +71,23 @@ namespace JyGame
 
 		public static IEnumerator LoadXml(LoadingUI ui, string path, CommonSettings.VoidCallBack callback)
 		{
-			WWW www = new WWW(ModManager.ModBaseUrl + path);
-			yield return www;
-			if (!string.IsNullOrEmpty(www.error))
+			using (UnityWebRequest www = UnityWebRequest.Get(ModManager.ModBaseUrl + path))
 			{
-				Debug.LogError(www.error);
-			}
-			else
-			{
-				string key = path.Split('.')[0];
-				if (!xmls.ContainsKey(key))
+				yield return www.SendWebRequest();
+				if (www.result != UnityWebRequest.Result.Success)
 				{
-					xmls.Add(key, www.text);
+					Debug.LogError(www.error);
 				}
-				callback();
+				else
+				{
+					string key = path.Split('.')[0];
+					if (!xmls.ContainsKey(key))
+					{
+						xmls.Add(key, www.downloadHandler.text);
+					}
+					callback();
+				}
 			}
-			www.Dispose();
 		}
 
 		public static Sprite LoadSprite(string path)
@@ -122,9 +122,25 @@ namespace JyGame
 			{
 				path = path.Replace(".mp3", ".ogg");
 			}
-			WWW wWW = new WWW(ModManager.ModBaseUrl + path);
-			AudioClip audioClip = wWW.GetAudioClip(true, true);
-			callback(audioClip);
+			string url = ModManager.ModBaseUrl + path;
+			AudioManager.Instance.StartCoroutine(LoadAudioAsync(url, callback));
+		}
+
+		private static IEnumerator LoadAudioAsync(string url, Action<AudioClip> callback)
+		{
+			using (UnityWebRequest req = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.UNKNOWN))
+			{
+				yield return req.SendWebRequest();
+				if (req.result == UnityWebRequest.Result.Success)
+				{
+					callback(DownloadHandlerAudioClip.GetContent(req));
+				}
+				else
+				{
+					Debug.LogError(req.error);
+					callback(null);
+				}
+			}
 		}
 	}
 }

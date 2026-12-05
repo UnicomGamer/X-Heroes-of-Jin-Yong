@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class CameraAdjustUI : MonoBehaviour
 {
-	private float devHeight = 640f;
-
 	private float devWidth = 1140f;
 
 	private void Start()

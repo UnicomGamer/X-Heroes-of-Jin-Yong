@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using JyGame;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class SceneSelectUI : MonoBehaviour
 {
@@ -61,7 +62,7 @@ public class SceneSelectUI : MonoBehaviour
 					gameObject2.GetComponent<Button>().onClick.AddListener(delegate
 					{
 						gm.ArenaHardLevel = hard;
-						Application.LoadLevel("BattleSelectRole");
+						SceneManager.LoadScene("BattleSelectRole");
 					});
 					selectMenu.AddItem(gameObject2);
 				}
@@ -114,7 +115,7 @@ public class SceneSelectUI : MonoBehaviour
 				gameEngine.CurrentTowerIndex = num;
 				bonuses.Clear();
 				gameEngine.CurrentSceneValue = battle.Key;
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 			});
 			selectMenu.AddItem(gameObject);
 		}

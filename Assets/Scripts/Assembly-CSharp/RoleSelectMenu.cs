@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using JyGame;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class RoleSelectMenu : MonoBehaviour
 {
@@ -310,7 +311,7 @@ public class RoleSelectMenu : MonoBehaviour
 		}
 		RuntimeData.Instance.gameEngine.BattleSelectRole_GeneratedBattle = battle;
 		LoadingUI.LoadingLevel = "Battle";
-		Application.LoadLevel("Loading");
+		SceneManager.LoadScene("Loading");
 	}
 
 	public BattleRole GenerateRandomRole(BattleRole r)

@@ -5,6 +5,7 @@ using DG.Tweening;
 using JyGame;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class MapUI : MonoBehaviour
 {
@@ -395,7 +396,7 @@ public class MapUI : MonoBehaviour
 					callback();
 				}
 			};
-			Application.LoadLevel("BattleSelectRole");
+			SceneManager.LoadScene("BattleSelectRole");
 			break;
 		case "SELECT_MENPAI":
 			RuntimeData.Instance.gameEngine.SwitchGameScene("menpai", string.Empty);
@@ -1507,7 +1508,7 @@ public class MapUI : MonoBehaviour
 		}
 		if (_storyResult == "lose")
 		{
-			Application.LoadLevel("GameOver");
+			SceneManager.LoadScene("GameOver");
 		}
 		else
 		{

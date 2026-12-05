@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Serialization;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace JyGame
 {
@@ -108,12 +109,13 @@ namespace JyGame
 
 		private IEnumerator LoadTextureFromURL(string url, Action<Texture2D> cb)
 		{
-			WWW www = new WWW(url);
-			yield return www;
-			if (string.IsNullOrEmpty(www.error))
+			using (UnityWebRequest www = UnityWebRequestTexture.GetTexture(url))
 			{
-				cb(www.texture);
-				www.Dispose();
+				yield return www.SendWebRequest();
+				if (www.result == UnityWebRequest.Result.Success)
+				{
+					cb(DownloadHandlerTexture.GetContent(www));
+				}
 			}
 		}
 

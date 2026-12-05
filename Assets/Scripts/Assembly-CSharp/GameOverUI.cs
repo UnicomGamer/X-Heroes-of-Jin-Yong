@@ -1,6 +1,7 @@
 using JyGame;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class GameOverUI : MonoBehaviour
 {
@@ -13,7 +14,7 @@ public class GameOverUI : MonoBehaviour
 		int param = ModData.GetParam("last_save_index");
 		if (param == 0)
 		{
-			Application.LoadLevel("MainMenu");
+			SceneManager.LoadScene("MainMenu");
 			return;
 		}
 		string empty = string.Empty;

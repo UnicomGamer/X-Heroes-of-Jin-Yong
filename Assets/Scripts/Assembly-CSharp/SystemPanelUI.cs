@@ -1,6 +1,7 @@
 using JyGame;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class SystemPanelUI : MonoBehaviour
 {
@@ -39,7 +40,7 @@ public class SystemPanelUI : MonoBehaviour
 	{
 		confirmPanelObj.GetComponent<ConfirmPanel>().Show("提示，若当前没有存档将丢失目前进度，确认吗？", delegate
 		{
-			Application.LoadLevel("MainMenu");
+			SceneManager.LoadScene("MainMenu");
 		});
 	}
 

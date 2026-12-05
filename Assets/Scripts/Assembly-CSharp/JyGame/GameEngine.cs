@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace JyGame
 {
@@ -140,7 +141,7 @@ namespace JyGame
 			switch (type)
 			{
 			case "story":
-				if (Application.loadedLevelName == "Map")
+				if (SceneManager.GetActiveScene().name == "Map")
 				{
 					RuntimeData.Instance.mapUI.LoadStory(value);
 				}
@@ -158,7 +159,7 @@ namespace JyGame
 					RuntimeData.Instance.mapUI.LoadStory(text);
 					return;
 				}
-				if (Application.loadedLevelName == "Map")
+				if (SceneManager.GetActiveScene().name == "Map")
 				{
 					RuntimeData.Instance.mapUI.LoadMap(value);
 				}
@@ -174,7 +175,7 @@ namespace JyGame
 				return;
 			}
 			case "runtimestory":
-				if (Application.loadedLevelName == "Map")
+				if (SceneManager.GetActiveScene().name == "Map")
 				{
 					RuntimeData.Instance.mapUI.LoadStory(RuntimeStory, RuntimeCallback);
 				}
@@ -209,20 +210,20 @@ namespace JyGame
 						SwitchGameScene("gameOver", string.Empty);
 					}
 				};
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 				return;
 			case "arena":
 				battleType = BattleType.Arena;
 				BattleSelectRole_CurrentForbbidenKeys.Clear();
 				BattleSelectRole_CurrentCancelCallback = delegate
 				{
-					Application.LoadLevel("Map");
+					SceneManager.LoadScene("Map");
 				};
 				BattleSelectRole_BattleCallback = delegate
 				{
 					SwitchGameScene("map", RuntimeData.Instance.CurrentBigMap);
 				};
-				Application.LoadLevel("BattleSelectScene");
+				SceneManager.LoadScene("BattleSelectScene");
 				return;
 			case "trial":
 			{
@@ -274,7 +275,7 @@ namespace JyGame
 						SwitchGameScene("story", "original_试炼之地.失败");
 					}
 				};
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 				return;
 			}
 			case "tower":
@@ -284,7 +285,7 @@ namespace JyGame
 				{
 					LoadingUI.Load("Map");
 				};
-				Application.LoadLevel("BattleSelectScene");
+				SceneManager.LoadScene("BattleSelectScene");
 				return;
 			case "nextTower":
 			{
@@ -293,7 +294,7 @@ namespace JyGame
 				TowerMap towerMap3 = currentTower.Maps[CurrentTowerIndex];
 				Battle battle3 = ResourceManager.Get<Battle>(towerMap3.Key);
 				CurrentSceneValue = battle3.Key;
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 				return;
 			}
 			case "huashan":
@@ -316,7 +317,7 @@ namespace JyGame
 						SwitchGameScene("gameOver", string.Empty);
 					}
 				};
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 				return;
 			}
 			case "nextHuashan":
@@ -327,7 +328,7 @@ namespace JyGame
 					TowerMap towerMap = currentTower.Maps[CurrentTowerIndex];
 					Battle battle = ResourceManager.Get<Battle>(towerMap.Key);
 					CurrentSceneValue = battle.Key;
-					Application.LoadLevel("BattleSelectRole");
+					SceneManager.LoadScene("BattleSelectRole");
 				}
 				else
 				{
@@ -355,10 +356,10 @@ namespace JyGame
 				return;
 			}
 			case "gameOver":
-				Application.LoadLevel("GameOver");
+				SceneManager.LoadScene("GameOver");
 				return;
 			case "gameFin":
-				Application.LoadLevel("GameFin");
+				SceneManager.LoadScene("GameFin");
 				return;
 			case "shop":
 			{
@@ -367,7 +368,7 @@ namespace JyGame
 				{
 					ShopUI.CurrentShop = shop;
 					ShopUI.Type = ShopType.SHOP;
-					Application.LoadLevel("Shop");
+					SceneManager.LoadScene("Shop");
 				}
 				return;
 			}
@@ -375,14 +376,14 @@ namespace JyGame
 				PlaySmallGame(value);
 				return;
 			case "mainmenu":
-				Application.LoadLevel("MainMenu");
+				SceneManager.LoadScene("MainMenu");
 				return;
 			case "menpai":
 				LoadingUI.Load("Menpai");
 				return;
 			case "xiangzi":
 				ShopUI.Type = ShopType.XIANGZI;
-				Application.LoadLevel("Shop");
+				SceneManager.LoadScene("Shop");
 				return;
 			case "item":
 				if (value.Split('#').Length > 1)
@@ -417,7 +418,7 @@ namespace JyGame
 				return;
 			case "clearall":
 				PlayerPrefs.DeleteAll();
-				Application.LoadLevel("MainMenu");
+				SceneManager.LoadScene("MainMenu");
 				return;
 			case "join":
 				RuntimeData.Instance.addTeamMember(value);
@@ -443,7 +444,7 @@ namespace JyGame
 						SwitchGameScene("story", "珍珑棋局_失败");
 					}
 				};
-				Application.LoadLevel("BattleSelectRole");
+				SceneManager.LoadScene("BattleSelectRole");
 				return;
 			}
 			case "zhenlonglevel":
@@ -546,7 +547,7 @@ namespace JyGame
 				CurrentSceneType = "map";
 				CurrentSceneValue = currentBigMap;
 				RuntimeData.Instance.ResetTeam();
-				if (Application.loadedLevelName == "Map")
+				if (SceneManager.GetActiveScene().name == "Map")
 				{
 					RuntimeData.Instance.mapUI.LoadMap(currentBigMap);
 				}

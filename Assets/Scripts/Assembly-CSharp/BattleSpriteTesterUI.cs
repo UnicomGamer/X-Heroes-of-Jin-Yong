@@ -8,13 +8,13 @@ public class BattleSpriteTesterUI : MonoBehaviour
 
 	public void Stand()
 	{
-		Animator[] array = Object.FindObjectsOfType<Animator>();
+		Animator[] array = Object.FindObjectsByType<Animator>(FindObjectsSortMode.None);
 		Animator[] array2 = array;
 		foreach (Animator animator in array2)
 		{
 			animator.Play("stand");
 		}
-		UserDefinedAnimation[] array3 = Object.FindObjectsOfType<UserDefinedAnimation>();
+		UserDefinedAnimation[] array3 = Object.FindObjectsByType<UserDefinedAnimation>(FindObjectsSortMode.None);
 		UserDefinedAnimation[] array4 = array3;
 		foreach (UserDefinedAnimation userDefinedAnimation in array4)
 		{
@@ -24,13 +24,13 @@ public class BattleSpriteTesterUI : MonoBehaviour
 
 	public void Move()
 	{
-		Animator[] array = Object.FindObjectsOfType<Animator>();
+		Animator[] array = Object.FindObjectsByType<Animator>(FindObjectsSortMode.None);
 		Animator[] array2 = array;
 		foreach (Animator animator in array2)
 		{
 			animator.Play("move");
 		}
-		UserDefinedAnimation[] array3 = Object.FindObjectsOfType<UserDefinedAnimation>();
+		UserDefinedAnimation[] array3 = Object.FindObjectsByType<UserDefinedAnimation>(FindObjectsSortMode.None);
 		UserDefinedAnimation[] array4 = array3;
 		foreach (UserDefinedAnimation userDefinedAnimation in array4)
 		{
@@ -40,13 +40,13 @@ public class BattleSpriteTesterUI : MonoBehaviour
 
 	public void Attack()
 	{
-		Animator[] array = Object.FindObjectsOfType<Animator>();
+		Animator[] array = Object.FindObjectsByType<Animator>(FindObjectsSortMode.None);
 		Animator[] array2 = array;
 		foreach (Animator animator in array2)
 		{
 			animator.Play("attack");
 		}
-		UserDefinedAnimation[] array3 = Object.FindObjectsOfType<UserDefinedAnimation>();
+		UserDefinedAnimation[] array3 = Object.FindObjectsByType<UserDefinedAnimation>(FindObjectsSortMode.None);
 		UserDefinedAnimation[] array4 = array3;
 		foreach (UserDefinedAnimation userDefinedAnimation in array4)
 		{
@@ -56,13 +56,13 @@ public class BattleSpriteTesterUI : MonoBehaviour
 
 	public void BeAttack()
 	{
-		Animator[] array = Object.FindObjectsOfType<Animator>();
+		Animator[] array = Object.FindObjectsByType<Animator>(FindObjectsSortMode.None);
 		Animator[] array2 = array;
 		foreach (Animator animator in array2)
 		{
 			animator.Play("be");
 		}
-		UserDefinedAnimation[] array3 = Object.FindObjectsOfType<UserDefinedAnimation>();
+		UserDefinedAnimation[] array3 = Object.FindObjectsByType<UserDefinedAnimation>(FindObjectsSortMode.None);
 		UserDefinedAnimation[] array4 = array3;
 		foreach (UserDefinedAnimation userDefinedAnimation in array4)
 		{

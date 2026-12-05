@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 public class ayscTest : MonoBehaviour
@@ -16,9 +17,14 @@ public class ayscTest : MonoBehaviour
 
 	private IEnumerator startDownloadImage(Texture2D t)
 	{
-		WWW www = new WWW("file:///" + Application.dataPath + "/icon.png");
-		yield return www;
-		www.LoadImageIntoTexture(t);
+		using (UnityWebRequest www = UnityWebRequest.Get("file:///" + Application.dataPath + "/icon.png"))
+		{
+			yield return www.SendWebRequest();
+			if (www.result == UnityWebRequest.Result.Success)
+			{
+				t.LoadImage(www.downloadHandler.data);
+			}
+		}
 	}
 
 	private void Start()

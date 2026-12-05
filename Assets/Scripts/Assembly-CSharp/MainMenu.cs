@@ -2,7 +2,9 @@ using System.Collections;
 using JyGame;
 using Umeng;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
@@ -71,12 +73,12 @@ public class MainMenu : MonoBehaviour
 
 	public void OnMod()
 	{
-		Application.LoadLevel("ModSelect");
+		SceneManager.LoadScene("ModSelect");
 	}
 
 	public void OnGameFinButton()
 	{
-		Application.LoadLevel("MainMenu");
+		SceneManager.LoadScene("MainMenu");
 	}
 
 	public void OnDebugClearAll()
@@ -177,21 +179,22 @@ public class MainMenu : MonoBehaviour
 	{
 		string uuid = SystemInfo.operatingSystem + "_" + SystemInfo.deviceUniqueIdentifier + "_" + SystemInfo.deviceName + "_1.1.0.6";
 		uuid = uuid.Replace(" ", string.Empty);
-		string url = "http://www.jy-x.com/jygame/touchserver/touch.php?id=" + WWW.EscapeURL(uuid);
+		string url = "http://www.jy-x.com/jygame/touchserver/touch.php?id=" + UnityWebRequest.EscapeURL(uuid);
 		Debug.Log(url);
-		WWW www = new WWW(url);
 		Touched = true;
-		yield return www;
-		if (string.IsNullOrEmpty(www.error))
+		using (UnityWebRequest www = UnityWebRequest.Get(url))
 		{
-			callback(www.text);
-			www.Dispose();
-		}
-		else
-		{
-			infoTextObj.GetComponent<Text>().text = "网络连接出错，点击重试";
-			confirmButtonObj.gameObject.SetActive(true);
-			StartCoroutine(TouchServer(JudgeVersion));
+			yield return www.SendWebRequest();
+			if (www.result == UnityWebRequest.Result.Success)
+			{
+				callback(www.downloadHandler.text);
+			}
+			else
+			{
+				infoTextObj.GetComponent<Text>().text = "网络连接出错，点击重试";
+				confirmButtonObj.gameObject.SetActive(true);
+				StartCoroutine(TouchServer(JudgeVersion));
+			}
 		}
 	}
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace JyGame
 {
@@ -41,7 +42,7 @@ namespace JyGame
 
 		public static AssetBundle CGAssets = null;
 
-		public static WWW CurrentWWW = null;
+		public static UnityWebRequest CurrentWWW = null;
 
 		public static string CurrentLoadingAssetsInfo = string.Empty;
 
@@ -241,12 +242,12 @@ namespace JyGame
 			string path = Path.Combine(baseUrl, name);
 			bool flag = name == "xml";
 			Debug.Log("downloading " + path);
-			WWW www = (CurrentWWW = WWW.LoadFromCacheOrDownload(path, 0));
+			CurrentWWW = UnityWebRequestAssetBundle.GetAssetBundle(path);
 			CurrentLoadingAssetsInfo = info;
-			yield return www;
-			if (!string.IsNullOrEmpty(www.error))
+			yield return CurrentWWW.SendWebRequest();
+			if (CurrentWWW.result != UnityWebRequest.Result.Success)
 			{
-				Debug.LogError(www.error);
+				Debug.LogError(CurrentWWW.error);
 				if (failCallback != null)
 				{
 					failCallback();
@@ -256,19 +257,19 @@ namespace JyGame
 			switch (name)
 			{
 			case "maps":
-				MapAssets = www.assetBundle;
+				MapAssets = DownloadHandlerAssetBundle.GetContent(CurrentWWW);
 				break;
 			case "battlebg":
-				BattleAssets = www.assetBundle;
+				BattleAssets = DownloadHandlerAssetBundle.GetContent(CurrentWWW);
 				break;
 			case "audios":
-				AudioAssets = www.assetBundle;
+				AudioAssets = DownloadHandlerAssetBundle.GetContent(CurrentWWW);
 				break;
 			case "xml":
-				XmlAssets = www.assetBundle;
+				XmlAssets = DownloadHandlerAssetBundle.GetContent(CurrentWWW);
 				break;
 			case "cgs":
-				CGAssets = www.assetBundle;
+				CGAssets = DownloadHandlerAssetBundle.GetContent(CurrentWWW);
 				break;
 			}
 			if (callback != null)

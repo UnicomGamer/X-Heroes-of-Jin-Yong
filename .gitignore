@@ -180,3 +180,20 @@ sysinfo.txt
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/unity,jetbrains+iml,visualstudiocode
+
+### Local agent & tooling ###
+.claude/
+.agents/
+skills-lock.json
+
+### Runtime logs ###
+log.txt
+
+### JetBrains whole project cache ###
+.idea/
+
+### Unity test runtime output ###
+Assets/Resources/PerformanceTestRunInfo.json
+Assets/Resources/PerformanceTestRunInfo.json.meta
+Assets/Resources/PerformanceTestRunSettings.json
+Assets/Resources/PerformanceTestRunSettings.json.meta
