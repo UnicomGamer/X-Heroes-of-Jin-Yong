@@ -3,14 +3,14 @@
 
 ]]--
 
-local Tools = luanet.import_type('JyGame.Tools')
+local Tools = luanet.import_type('Game.Core.Tools')
 local Debug = luanet.import_type('UnityEngine.Debug')
-local LuaTool = luanet.import_type('JyGame.LuaTool')
-local CommonSettings = luanet.import_type('JyGame.CommonSettings')
-local RuntimeData = luanet.import_type('JyGame.RuntimeData')
-local ModData = luanet.import_type('JyGame.ModData')
-local AudioManager = luanet.import_type('JyGame.AudioManager')
-local LuaManager = luanet.import_type('JyGame.LuaManager')
+local LuaTool = luanet.import_type('Game.Core.LuaTool')
+local CommonSettings = luanet.import_type('Game.Core.CommonSettings')
+local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
+local ModData = luanet.import_type('Game.Mod.ModData')
+local AudioManager = luanet.import_type('Game.Core.AudioManager')
+local LuaManager = luanet.import_type('Game.Core.LuaManager')
 
 --控制台指令+游戏内的跳转指令
 function GameEngine_extendConsole(gameEngine,statusType,value)

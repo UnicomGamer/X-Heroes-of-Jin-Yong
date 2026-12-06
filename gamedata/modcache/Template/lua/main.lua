@@ -5,11 +5,11 @@
 
 local Debug = CS.UnityEngine.Debug
 local Color = CS.UnityEngine.Color
-local Tools = CS.JyGame.Tools
-local LuaTool = CS.JyGame.LuaTool
-local AudioManager = CS.JyGame.AudioManager
-local logger = CS.JyGame.FileLogger.instance
-local RuntimeData = CS.JyGame.RuntimeData
+local Tools = CS.Game.Core.Tools
+local LuaTool = CS.Game.Core.LuaTool
+local AudioManager = CS.Game.Core.AudioManager
+local logger = CS.Game.Core.FileLogger.instance
+local RuntimeData = CS.Game.Core.RuntimeData
 
 --载入的LUA文件列表
 function ROOT_getLuaFiles()

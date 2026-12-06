@@ -5,11 +5,11 @@
 
 local Debug = luanet.import_type('UnityEngine.Debug')
 local Color = luanet.import_type('UnityEngine.Color')
-local Tools = luanet.import_type('JyGame.Tools')
-local LuaTool = luanet.import_type('JyGame.LuaTool')
-local AudioManager = luanet.import_type('JyGame.AudioManager')
-local logger = luanet.import_type('JyGame.FileLogger').instance
-local RuntimeData = luanet.import_type('JyGame.RuntimeData')
+local Tools = luanet.import_type('Game.Core.Tools')
+local LuaTool = luanet.import_type('Game.Core.LuaTool')
+local AudioManager = luanet.import_type('Game.Core.AudioManager')
+local logger = luanet.import_type('Game.Core.FileLogger').instance
+local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
 
 --载入的LUA文件列表
 function ROOT_getLuaFiles()

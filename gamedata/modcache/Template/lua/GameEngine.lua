@@ -3,14 +3,14 @@
 
 ]]--
 
-local Tools = CS.JyGame.Tools
+local Tools = CS.Game.Core.Tools
 local Debug = CS.UnityEngine.Debug
-local LuaTool = CS.JyGame.LuaTool
-local CommonSettings = CS.JyGame.CommonSettings
-local RuntimeData = CS.JyGame.RuntimeData
-local ModData = CS.JyGame.ModData
-local AudioManager = CS.JyGame.AudioManager
-local LuaManager = CS.JyGame.LuaManager
+local LuaTool = CS.Game.Core.LuaTool
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
+local ModData = CS.Game.Mod.ModData
+local AudioManager = CS.Game.Core.AudioManager
+local LuaManager = CS.Game.Core.LuaManager
 
 --控制台指令+游戏内的跳转指令
 function GameEngine_extendConsole(gameEngine,statusType,value)

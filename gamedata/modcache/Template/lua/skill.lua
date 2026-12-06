@@ -3,11 +3,11 @@
 
 ]]--
 
-local Tools = CS.JyGame.Tools
+local Tools = CS.Game.Core.Tools
 local Debug = CS.UnityEngine.Debug
-local LuaTool = CS.JyGame.LuaTool
-local CommonSettings = CS.JyGame.CommonSettings
-local RuntimeData = CS.JyGame.RuntimeData
+local LuaTool = CS.Game.Core.LuaTool
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
 local Color = CS.UnityEngine.Color
 
 --技能覆盖范围

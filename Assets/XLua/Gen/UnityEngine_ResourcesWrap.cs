@@ -39,10 +39,10 @@ namespace XLua.CSObjectWrap
             Utils.RegisterFunc(L, Utils.CLS_IDX, "GetBuiltinResource", _m_GetBuiltinResource_xlua_st_);
             Utils.RegisterFunc(L, Utils.CLS_IDX, "UnloadAsset", _m_UnloadAsset_xlua_st_);
             Utils.RegisterFunc(L, Utils.CLS_IDX, "UnloadUnusedAssets", _m_UnloadUnusedAssets_xlua_st_);
-            Utils.RegisterFunc(L, Utils.CLS_IDX, "InstanceIDToObject", _m_InstanceIDToObject_xlua_st_);
-            Utils.RegisterFunc(L, Utils.CLS_IDX, "InstanceIDToObjectList", _m_InstanceIDToObjectList_xlua_st_);
-            Utils.RegisterFunc(L, Utils.CLS_IDX, "InstanceIDIsValid", _m_InstanceIDIsValid_xlua_st_);
-            Utils.RegisterFunc(L, Utils.CLS_IDX, "InstanceIDsToValidArray", _m_InstanceIDsToValidArray_xlua_st_);
+            Utils.RegisterFunc(L, Utils.CLS_IDX, "EntityIdToObject", _m_EntityIdToObject_xlua_st_);
+            Utils.RegisterFunc(L, Utils.CLS_IDX, "EntityIdsToObjectList", _m_EntityIdsToObjectList_xlua_st_);
+            Utils.RegisterFunc(L, Utils.CLS_IDX, "EntityIdIsValid", _m_EntityIdIsValid_xlua_st_);
+            Utils.RegisterFunc(L, Utils.CLS_IDX, "EntityIdsToValidArray", _m_EntityIdsToValidArray_xlua_st_);
             
 			
             
@@ -319,7 +319,7 @@ namespace XLua.CSObjectWrap
         }
         
         [MonoPInvokeCallbackAttribute(typeof(LuaCSFunction))]
-        static int _m_InstanceIDToObject_xlua_st_(RealStatePtr L)
+        static int _m_EntityIdToObject_xlua_st_(RealStatePtr L)
         {
 		    try {
             
@@ -329,9 +329,9 @@ namespace XLua.CSObjectWrap
             
                 
                 {
-                    int _instanceID = LuaAPI.xlua_tointeger(L, 1);
+                    UnityEngine.EntityId _entityId;translator.Get(L, 1, out _entityId);
                     
-                        var gen_ret = UnityEngine.Resources.InstanceIDToObject( _instanceID );
+                        var gen_ret = UnityEngine.Resources.EntityIdToObject( _entityId );
                         translator.Push(L, gen_ret);
                     
                     
@@ -346,7 +346,7 @@ namespace XLua.CSObjectWrap
         }
         
         [MonoPInvokeCallbackAttribute(typeof(LuaCSFunction))]
-        static int _m_InstanceIDToObjectList_xlua_st_(RealStatePtr L)
+        static int _m_EntityIdsToObjectList_xlua_st_(RealStatePtr L)
         {
 		    try {
             
@@ -356,10 +356,10 @@ namespace XLua.CSObjectWrap
             
                 
                 {
-                    Unity.Collections.NativeArray<int> _instanceIDs;translator.Get(L, 1, out _instanceIDs);
+                    Unity.Collections.NativeArray<UnityEngine.EntityId> _entityIds;translator.Get(L, 1, out _entityIds);
                     System.Collections.Generic.List<UnityEngine.Object> _objects = (System.Collections.Generic.List<UnityEngine.Object>)translator.GetObject(L, 2, typeof(System.Collections.Generic.List<UnityEngine.Object>));
                     
-                    UnityEngine.Resources.InstanceIDToObjectList( _instanceIDs, _objects );
+                    UnityEngine.Resources.EntityIdsToObjectList( _entityIds, _objects );
                     
                     
                     
@@ -373,17 +373,19 @@ namespace XLua.CSObjectWrap
         }
         
         [MonoPInvokeCallbackAttribute(typeof(LuaCSFunction))]
-        static int _m_InstanceIDIsValid_xlua_st_(RealStatePtr L)
+        static int _m_EntityIdIsValid_xlua_st_(RealStatePtr L)
         {
 		    try {
+            
+                ObjectTranslator translator = ObjectTranslatorPool.Instance.Find(L);
             
             
             
                 
                 {
-                    int _instanceId = LuaAPI.xlua_tointeger(L, 1);
+                    UnityEngine.EntityId _entityId;translator.Get(L, 1, out _entityId);
                     
-                        var gen_ret = UnityEngine.Resources.InstanceIDIsValid( _instanceId );
+                        var gen_ret = UnityEngine.Resources.EntityIdIsValid( _entityId );
                         LuaAPI.lua_pushboolean(L, gen_ret);
                     
                     
@@ -398,7 +400,7 @@ namespace XLua.CSObjectWrap
         }
         
         [MonoPInvokeCallbackAttribute(typeof(LuaCSFunction))]
-        static int _m_InstanceIDsToValidArray_xlua_st_(RealStatePtr L)
+        static int _m_EntityIdsToValidArray_xlua_st_(RealStatePtr L)
         {
 		    try {
             
@@ -408,10 +410,10 @@ namespace XLua.CSObjectWrap
             
                 
                 {
-                    Unity.Collections.NativeArray<int> _instanceIDs;translator.Get(L, 1, out _instanceIDs);
+                    Unity.Collections.NativeArray<UnityEngine.EntityId> _entityIDs;translator.Get(L, 1, out _entityIDs);
                     Unity.Collections.NativeArray<bool> _validArray;translator.Get(L, 2, out _validArray);
                     
-                    UnityEngine.Resources.InstanceIDsToValidArray( _instanceIDs, _validArray );
+                    UnityEngine.Resources.EntityIdsToValidArray( _entityIDs, _validArray );
                     
                     
                     

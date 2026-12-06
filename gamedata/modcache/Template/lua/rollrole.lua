@@ -3,13 +3,13 @@
 
 ]]--
 
-local AudioManager = CS.JyGame.AudioManager
-local LuaTool = CS.JyGame.LuaTool
+local AudioManager = CS.Game.Core.AudioManager
+local LuaTool = CS.Game.Core.LuaTool
 local Debug = CS.UnityEngine.Debug
-local Item = CS.JyGame.Item
-local CommonSettings = CS.JyGame.CommonSettings
-local RuntimeData = CS.JyGame.RuntimeData
-local Role = CS.JyGame.Role
+local Item = CS.Game.Items.Item
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
+local Role = CS.Game.Roles.Role
 
 --开场问题
 local ROLLROLE_QUESTIONS = {

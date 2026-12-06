@@ -3,13 +3,13 @@
 
 ]]--
 
-local AudioManager = luanet.import_type('JyGame.AudioManager')
-local LuaTool = luanet.import_type('JyGame.LuaTool')
+local AudioManager = luanet.import_type('Game.Core.AudioManager')
+local LuaTool = luanet.import_type('Game.Core.LuaTool')
 local Debug = luanet.import_type('UnityEngine.Debug')
-local Item = luanet.import_type('JyGame.Item')
-local CommonSettings = luanet.import_type('JyGame.CommonSettings')
-local RuntimeData = luanet.import_type('JyGame.RuntimeData')
-local Role = luanet.import_type('JyGame.Role')
+local Item = luanet.import_type('Game.Items.Item')
+local CommonSettings = luanet.import_type('Game.Core.CommonSettings')
+local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
+local Role = luanet.import_type('Game.Roles.Role')
 
 --开场问题
 local ROLLROLE_QUESTIONS = {

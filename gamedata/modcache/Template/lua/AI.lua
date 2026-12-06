@@ -3,11 +3,11 @@
 
 ]]--
 
-local Tools = CS.JyGame.Tools
+local Tools = CS.Game.Core.Tools
 local Debug = CS.UnityEngine.Debug
-local LuaTool = CS.JyGame.LuaTool
-local CommonSettings = CS.JyGame.CommonSettings
-local RuntimeData = CS.JyGame.RuntimeData
+local LuaTool = CS.Game.Core.LuaTool
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
 
 --如果使用自定义AI，则return修改过的rst
 function AI_GetAIResult(battleLogic,rst)

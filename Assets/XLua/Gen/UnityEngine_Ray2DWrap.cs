@@ -63,6 +63,22 @@ namespace XLua.CSObjectWrap
                     
 					return 1;
 				}
+				if(LuaAPI.lua_gettop(L) == 3 && translator.Assignable<UnityEngine.Vector2>(L, 2) && translator.Assignable<UnityEngine.Vector2>(L, 3))
+				{
+					UnityEngine.Vector2 _origin;translator.Get(L, 2, out _origin);
+					UnityEngine.Vector2 _direction;translator.Get(L, 3, out _direction);
+					
+					var gen_ret = new UnityEngine.Ray2D(_origin, _direction);
+					translator.PushUnityEngineRay2D(L, gen_ret);
+                    translator.PushUnityEngineVector2(L, _origin);
+                        translator.UpdateUnityEngineVector2(L, 2, _origin);
+                        
+                    translator.PushUnityEngineVector2(L, _direction);
+                        translator.UpdateUnityEngineVector2(L, 3, _direction);
+                        
+                    
+					return 3;
+				}
 				
 				if (LuaAPI.lua_gettop(L) == 1)
 				{
