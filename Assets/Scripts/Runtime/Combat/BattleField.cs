@@ -398,24 +398,24 @@ namespace Game.Combat
 			});
 			if (Status == BattleStatus.UISelectAction)
 			{
-				if (Input.GetKeyDown(KeyCode.Q))
+				if (GameInput.Pressed("RoleList"))
 				{
 					RoleListButtonClicked();
 				}
-				else if (Input.GetKeyDown(KeyCode.W))
+				else if (GameInput.Pressed("Move"))
 				{
 					OnMoveButtonClicked();
 				}
-				else if (Input.GetKeyDown(KeyCode.E))
+				else if (GameInput.Pressed("Item"))
 				{
 					OnItemButtonClicked();
 				}
-				else if (Input.GetKeyDown(KeyCode.R))
+				else if (GameInput.Pressed("Rest"))
 				{
 					OnRestButtonClicked();
 				}
 			}
-			if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButton(1))
+			if (GameInput.Pressed("Cancel") || GameInput.Held("Secondary"))
 			{
 				if (Status == BattleStatus.UISelectAction && (currentSprite.X != rollbackCurrentX || currentSprite.Y != rollbackCurrentY))
 				{
@@ -440,14 +440,14 @@ namespace Game.Combat
 					rolePanelObj.GetComponent<RolePanelUI>().Hide();
 				}
 			}
-			if (Input.GetKeyDown(KeyCode.Tab))
+			if (GameInput.Pressed("ShowBars"))
 			{
 				foreach (BattleSprite sprite2 in Sprites)
 				{
 					sprite2.ShowHpMpSpBar();
 				}
 			}
-			if (!Input.GetKeyUp(KeyCode.Tab))
+			if (!GameInput.Released("ShowBars"))
 			{
 				return;
 			}
@@ -463,11 +463,11 @@ namespace Game.Combat
 			{
 				return;
 			}
-			if (Input.GetMouseButtonDown(0))
+			if (GameInput.Pressed("Primary"))
 			{
 				selectingBlock = true;
 			}
-			if (Input.GetMouseButtonUp(0))
+			if (GameInput.Released("Primary"))
 			{
 				if (!selectingBlock)
 				{
@@ -479,7 +479,7 @@ namespace Game.Combat
 					onClearFocusBlock(currentBlock);
 					currentBlock = null;
 				}
-				Vector3 vector = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+				Vector3 vector = mainCamera.ScreenToWorldPoint(GameInput.PointerPosition);
 				int num = ToLogicX(vector.x);
 				int num2 = ToLogicY(vector.y);
 				if (num != -1 && num2 != -1 && _blocks[num, num2].GetComponent<BattleBlock>().IsActive)
@@ -493,7 +493,7 @@ namespace Game.Combat
 			{
 				return;
 			}
-			Vector3 vector2 = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+			Vector3 vector2 = mainCamera.ScreenToWorldPoint(GameInput.PointerPosition);
 			int num3 = ToLogicX(vector2.x);
 			int num4 = ToLogicY(vector2.y);
 			if (num3 != -1 && num4 != -1 && _blocks[num3, num4].GetComponent<BattleBlock>().IsActive)

@@ -47,7 +47,7 @@
 		
 	</assembly>
 
-	<assembly fullname="Assembly-CSharp">
+	<assembly fullname="Game.Runtime">
 	    <type fullname="Tutorial.BaseClass" preserve="all"/>
 		<type fullname="Tutorial.TestEnum" preserve="all"/>
 		<type fullname="Tutorial.DerivedClass" preserve="all"/>

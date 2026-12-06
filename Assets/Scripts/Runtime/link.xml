@@ -1,0 +1,6 @@
+<linker>
+  <!-- Lua and XML data select game types by name, including in stripped player builds. -->
+  <assembly fullname="Game.Runtime">
+    <type fullname="Game.*" preserve="all" />
+  </assembly>
+</linker>

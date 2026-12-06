@@ -1,0 +1,10 @@
+{
+  "name": "Game.Runtime",
+  "rootNamespace": "Game",
+  "references": [
+    "UnityEngine.UI",
+    "Game.Tweening",
+    "Unity.InputSystem"
+  ],
+  "allowUnsafeCode": true
+}

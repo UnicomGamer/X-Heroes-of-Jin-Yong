@@ -1,3 +1,4 @@
+using Game.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ public class ItemPreviewPanelUI : MonoBehaviour
 	{
 		base.gameObject.SetActive(true);
 		base.transform.Find("Text").GetComponent<Text>().text = text;
-		Vector3 vector = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+		Vector3 vector = Camera.main.ScreenToWorldPoint(GameInput.PointerPosition);
 		base.transform.localPosition = new Vector3(vector.x + 80f, vector.y);
 		if (base.transform.localPosition.x > 200f)
 		{

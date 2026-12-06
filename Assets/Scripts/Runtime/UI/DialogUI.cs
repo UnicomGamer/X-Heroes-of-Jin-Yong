@@ -55,7 +55,7 @@ public class DialogUI : MonoBehaviour
 
 	private void Update()
 	{
-		if (Input.GetKey(KeyCode.Space))
+		if (GameInput.Held("AdvanceDialogue"))
 		{
 			_timeCount += Time.deltaTime;
 			if (_timeCount > 0.3f)
@@ -63,11 +63,11 @@ public class DialogUI : MonoBehaviour
 				OnClicked();
 			}
 		}
-		else if (Input.GetKeyUp(KeyCode.Space))
+		else if (GameInput.Released("AdvanceDialogue"))
 		{
 			OnClicked();
 		}
-		else if (Input.GetMouseButtonDown(0))
+		else if (GameInput.Pressed("Primary"))
 		{
 			OnClicked();
 		}

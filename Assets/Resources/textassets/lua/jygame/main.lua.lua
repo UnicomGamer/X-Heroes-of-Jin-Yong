@@ -3,13 +3,13 @@
  汉家松鼠工作室(http://www.jy-x.com)
 ]]--
 
-local Debug = luanet.import_type('UnityEngine.Debug')
-local Color = luanet.import_type('UnityEngine.Color')
-local Tools = luanet.import_type('Game.Core.Tools')
-local LuaTool = luanet.import_type('Game.Core.LuaTool')
-local AudioManager = luanet.import_type('Game.Core.AudioManager')
-local logger = luanet.import_type('Game.Core.FileLogger').instance
-local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
+local Debug = CS.UnityEngine.Debug
+local Color = CS.UnityEngine.Color
+local Tools = CS.Game.Core.Tools
+local LuaTool = CS.Game.Core.LuaTool
+local AudioManager = CS.Game.Core.AudioManager
+local logger = CS.Game.Core.FileLogger.instance
+local RuntimeData = CS.Game.Core.RuntimeData
 
 --载入的LUA文件列表
 function ROOT_getLuaFiles()

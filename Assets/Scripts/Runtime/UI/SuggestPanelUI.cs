@@ -22,7 +22,7 @@ public class SuggestPanelUI : MonoBehaviour
 			base.transform.Find("Image").gameObject.SetActive(true);
 			base.transform.Find("Image").GetComponent<Image>().sprite = image;
 		}
-		Vector3 vector = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+		Vector3 vector = Camera.main.ScreenToWorldPoint(GameInput.PointerPosition);
 		base.transform.localPosition = new Vector3(vector.x + 30f, vector.y);
 		if (base.transform.localPosition.x > 200f)
 		{

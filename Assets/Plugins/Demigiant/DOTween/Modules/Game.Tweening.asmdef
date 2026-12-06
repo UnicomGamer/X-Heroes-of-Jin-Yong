@@ -1,0 +1,6 @@
+{
+  "name": "Game.Tweening",
+  "references": [
+    "UnityEngine.UI"
+  ]
+}

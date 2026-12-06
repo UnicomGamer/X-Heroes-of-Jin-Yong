@@ -24,25 +24,14 @@ namespace Game.Core
 
 		public static byte[] JyGameLuaLoader(ref string path)
 		{
-			if (CommonSettings.MOD_MODE)
+			if (CommonSettings.MOD_MODE && path.StartsWith("jygame/", StringComparison.Ordinal))
 			{
-				if (path.StartsWith("jygame/"))
-				{
-					string text = ModManager.ModBaseUrlPath + "lua/" + path.Replace("jygame/", string.Empty);
-					Debug.Log("loading lua file : " + text);
-					using (StreamReader streamReader = new StreamReader(text))
-					{
-						string s = ((!GlobalData.CurrentMod.enc) ? streamReader.ReadToEnd() : SaveManager.crcm(streamReader.ReadToEnd()));
-						return new UTF8Encoding(true).GetBytes(s);
-					}
-				}
-				string text2 = "TextAssets/lua/" + path;
-				Debug.Log("loading lua file : " + text2);
-				return Resource.GetBytes("TextAssets/lua/" + path, false);
+				string file = Path.Combine(ModManager.ModBaseUrlPath, "lua", path.Substring("jygame/".Length));
+				string source = File.ReadAllText(file);
+				return Encoding.UTF8.GetBytes(GlobalData.CurrentMod.enc ? SaveManager.crcm(source) : source);
 			}
-			string text3 = "TextAssets/lua/" + path;
-			Debug.Log("loading lua file : " + text3);
-			return Resource.GetBytes("TextAssets/lua/jygame" + path, false);
+			var script = Resources.Load<TextAsset>("textassets/lua/" + path);
+			return script == null ? null : script.bytes;
 		}
 
 		public static void Reload()
@@ -56,10 +45,9 @@ namespace Game.Core
 			if (forceReset)
 			{
 				_inited = false;
-				if (_lua != null)
-				{
-					_lua.Dispose();
-				}
+				_luaConfig = null;
+				_lua?.Dispose();
+				_lua = null;
 			}
 			if (_inited)
 			{
@@ -69,32 +57,22 @@ namespace Game.Core
 			_lua.AddLoader(JyGameLuaLoader);
 			try
 			{
-				string[] array = files;
-				foreach (string text in array)
+				foreach (string file in files)
 				{
-					_lua.DoString($"require 'jygame/{text}'");
+					_lua.DoString($"require 'jygame/{file}'");
+				}
+				_inited = true;
+				using (LuaTable scripts = Call<LuaTable>("ROOT_getLuaFiles"))
+				{
+					scripts.ForEach<object, string>((key, file) => _lua.DoString($"require 'jygame/{file}'"));
 				}
 			}
-			catch (Exception ex)
+			catch
 			{
-				Debug.LogError(ex.ToString());
-				FileLogger.instance.LogError("============LUA语法错误！===========");
-				FileLogger.instance.LogError(ex.ToString());
-			}
-			_inited = true;
-			LuaTable luaTable = Call<LuaTable>("ROOT_getLuaFiles");
-			try
-			{
-				luaTable.ForEach(delegate(object key, object value)
-				{
-					_lua.DoString($"require 'jygame/{value}'");
-				});
-			}
-			catch (Exception ex2)
-			{
-				Debug.LogError(ex2.ToString());
-				FileLogger.instance.LogError("============LUA语法错误！===========");
-				FileLogger.instance.LogError(ex2.ToString());
+				_inited = false;
+				_lua.Dispose();
+				_lua = null;
+				throw;
 			}
 		}
 

@@ -29,8 +29,6 @@ public class MainMenu : MonoBehaviour
 
 	public GameObject messageBoxObj;
 
-	public GameObject dotImageObj;
-
 	public GameObject copyRightTextObj;
 
 	public Image backgroundImage;
@@ -116,7 +114,6 @@ public class MainMenu : MonoBehaviour
 		versionCheckCanvas.gameObject.SetActive(true);
 		confirmButtonObj.gameObject.SetActive(false);
 		versionTextObj.GetComponent<Text>().text = string.Format("客户端版本: V{0}", "1.1.0.6");
-		dotImageObj.SetActive(false);
 		ShowMainMenu();
 	}
 

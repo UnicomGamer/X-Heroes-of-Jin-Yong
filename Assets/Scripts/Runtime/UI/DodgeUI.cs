@@ -119,7 +119,7 @@ public class DodgeUI : MonoBehaviour
 		if (!flag)
 		{
 			lastFastTime = (startTime = Time.time);
-			zhu.GetComponent<Rigidbody2D>().position = ScreenToWorld(Input.mousePosition);
+			zhu.GetComponent<Rigidbody2D>().position = ScreenToWorld(GameInput.PointerPosition);
 			flag = true;
 		}
 	}
@@ -128,7 +128,7 @@ public class DodgeUI : MonoBehaviour
 	{
 		if (mouseFlag)
 		{
-			zhu.GetComponent<Rigidbody2D>().position = ScreenToWorld(Input.mousePosition);
+			zhu.GetComponent<Rigidbody2D>().position = ScreenToWorld(GameInput.PointerPosition);
 		}
 	}
 

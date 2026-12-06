@@ -3,12 +3,12 @@
 
 ]]--
 
-local Tools = luanet.import_type('Game.Core.Tools')
-local Debug = luanet.import_type('UnityEngine.Debug')
-local LuaTool = luanet.import_type('Game.Core.LuaTool')
-local CommonSettings = luanet.import_type('Game.Core.CommonSettings')
-local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
-local Color = luanet.import_type('UnityEngine.Color')
+local Tools = CS.Game.Core.Tools
+local Debug = CS.UnityEngine.Debug
+local LuaTool = CS.Game.Core.LuaTool
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
+local Color = CS.UnityEngine.Color
 
 --技能覆盖范围
 function SKILL_getSize(skill ,sprite, size)

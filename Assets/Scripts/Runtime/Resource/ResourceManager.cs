@@ -240,9 +240,9 @@ namespace Game.Assets
 						xmlDocument.LoadXml(xml2);
 					}
 				}
-				else if (Application.platform == RuntimePlatform.WindowsEditor)
+				else if (Application.isEditor && !CommonSettings.USE_ASSETBUNDLE_IN_EDITOR_MODE)
 				{
-					string path3 = Application.dataPath + "/AssetBundleSource/Editor/Scripts/" + uri;
+					string path3 = Path.Combine(Application.dataPath, "assetbundlesource", "editor", "scripts", uri);
 					using (StreamReader streamReader = new StreamReader(path3))
 					{
 						xmlDocument.LoadXml(streamReader.ReadToEnd());

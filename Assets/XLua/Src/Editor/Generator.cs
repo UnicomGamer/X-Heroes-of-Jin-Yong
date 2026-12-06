@@ -1686,8 +1686,8 @@ namespace CSObjectWrapEditor
             var args = new List<string>()
             {
                 "./Tools/XLuaGenerate.exe",
-                "./Library/ScriptAssemblies/Assembly-CSharp.dll",
-                "./Library/ScriptAssemblies/Assembly-CSharp-Editor.dll",
+                typeof(LuaEnv).Assembly.Location,
+                typeof(Generator).Assembly.Location,
                 GeneratorConfig.common_path
             };
 

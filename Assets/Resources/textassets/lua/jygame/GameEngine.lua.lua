@@ -3,14 +3,14 @@
 
 ]]--
 
-local Tools = luanet.import_type('Game.Core.Tools')
-local Debug = luanet.import_type('UnityEngine.Debug')
-local LuaTool = luanet.import_type('Game.Core.LuaTool')
-local CommonSettings = luanet.import_type('Game.Core.CommonSettings')
-local RuntimeData = luanet.import_type('Game.Core.RuntimeData')
-local ModData = luanet.import_type('Game.Mod.ModData')
-local AudioManager = luanet.import_type('Game.Core.AudioManager')
-local LuaManager = luanet.import_type('Game.Core.LuaManager')
+local Tools = CS.Game.Core.Tools
+local Debug = CS.UnityEngine.Debug
+local LuaTool = CS.Game.Core.LuaTool
+local CommonSettings = CS.Game.Core.CommonSettings
+local RuntimeData = CS.Game.Core.RuntimeData
+local ModData = CS.Game.Mod.ModData
+local AudioManager = CS.Game.Core.AudioManager
+local LuaManager = CS.Game.Core.LuaManager
 
 --控制台指令+游戏内的跳转指令
 function GameEngine_extendConsole(gameEngine,statusType,value)
@@ -63,7 +63,7 @@ function GameEngine_jianghuContent(this)
 	result = result .. "  存档：<color='red'>" .. ModData.GetParam(ModData.SAVE_KEY) .. "次</color>\n"
 	result = result .. "  击杀：<color='red'>" .. ModData.GetParam(ModData.TOTALKILL_KEY) .. "个</color>\n"
 	result = result .. "  通关次数：<color='red'>" .. ModData.GetParam(ModData.END_COUNT_KEY) .. "</color>\n"
-	result = result .. "  最高周目：<color='red'>" .. math.max(unpack({RuntimeData.Instance.Round, ModData.GetParam(ModData.MAX_ROUND_KEY)})) .. "</color>\n"
+	result = result .. "  最高周目：<color='red'>" .. math.max(RuntimeData.Instance.Round, ModData.GetParam(ModData.MAX_ROUND_KEY)) .. "</color>\n"
 
 	return result
 
