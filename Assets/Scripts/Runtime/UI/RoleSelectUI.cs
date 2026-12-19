@@ -27,6 +27,11 @@ public class RoleSelectUI : MonoBehaviour
 		Init();
 		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
 		Battle battle = ResourceManager.Get<Battle>(gameEngine.CurrentSceneValue);
+		if (battle == null)
+		{
+			Debug.LogError("RoleSelectUI: 找不到战斗 key '" + gameEngine.CurrentSceneValue + "'，无法进入选人。请确认剧情/战斗配置了正确的 battle key。");
+			return;
+		}
 		Load(battle.Key, gameEngine.BattleSelectRole_CurrentForbbidenKeys, gameEngine.BattleSelectRole_CurrentCancelCallback);
 	}
 

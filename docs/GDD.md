@@ -1,6 +1,6 @@
 # 金庸群侠传X — Game Design Document
 
-**Version:** 0.1 · **Updated:** 2026-12-06 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.2 · **Updated:** 2026-12-19 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 
@@ -12,7 +12,7 @@
 | Audience | 金庸武侠粉丝、SRPG 与刷宝爱好者,核心向 |
 | Platforms and input | PC / 移动端,鼠标点选 + 键盘快捷键(Q/W/E/R),触屏长按 |
 | Session | 单周目数十小时;多周目(继承)长线 |
-| Engine | Unity 6 LTS (`6000.3.30f1`),C# 主体 + xLua 脚本层 |
+| Engine | Unity 6 LTS (`6000.3.30f1`),C# 主体 + xLua 脚本层（当前）,后续迁移见 D-003 |
 | Scope | 逆向工程复原项目(原版 v1.1.0.6),非商业,Mod 支持 |
 | References | 原版《金庸群侠传X》v1.1.0.6;战斗类似传统 SRPG(集气行动制) |
 
@@ -20,7 +20,7 @@
 
 1. **武学收集与自由搭配。** 玩家通过剧情与刷宝获得上百种外功/内功/绝技,自由组合到角色上。这决定了"技能即数据 + 触发器"的架构,拒绝硬编码单一流派。
 2. **战棋式暴力美学。** 战斗是集气驱动的战棋,奥义、天赋、阵法带来大数字与连击快感。这决定了战斗公式围绕"威力 × 属性 × 内功适配"展开,而非简单的攻防相减。
-3. **金庸情怀与还原。** 忠实还原原作角色、剧情、招式,支持 Mod 延续原作生态。这决定了逆向工程 + Lua 脚本 + Mod 加载的技术路线。
+3. **金庸情怀与还原。** 忠实还原原作角色、剧情、招式,在延续原作 Mod 生态的基础上扩展创作者可定制的内容。
 
 ## Core loop
 
@@ -51,8 +51,9 @@
 
 | ID | Date | Decision | Alternatives considered | Why | Affects |
 |---|---|---|---|---|---|
-| D-001 | 2026-12-06 | 采用 xLua 取代 uLua 作为 Lua 绑定层 | 继续 uLua | 跟上热更新运行时代际,适配 Unity 6 | 全局脚本层 |
+| D-001 | 2026-12-06 | 采用 xLua 取代 uLua 作为 Lua 绑定层（后续由 D-003 取代） | 继续 uLua | 跟上热更新运行时代际,适配 Unity 6 | 全局脚本层 |
 | D-002 | 2026-12-06 | 战斗核心数值保留原版公式与 Lua 配置默认值,仅做 API 迁移不改数值 | 重新调平衡 | 目标是复原而非重制,保真是首要约束 | combat, attributes, skills |
+| D-003 | 2026-12-19 | 后续改用 HybridCLR,移除 xLua 依赖 | 长期保留 xLua | 支持更丰富的 Mod 扩展功能 | 脚本层、Mod 系统 |
 
 ## Open questions
 
@@ -60,5 +61,7 @@
 - **Risks:** 逆向工程的权属边界(为学习用途,非商业,CC BY-NC-ND 已声明);部分数值由 XML 资源驱动,代码中的公式系数可能被 XML 覆盖而文档未能捕获。
 
 ## Change log
+
+**0.2 (2026-12-19):** 记录后续迁移至 HybridCLR 和扩展 Mod 功能的计划（D-003）。
 
 **0.1 (2026-12-06):** 首版 GDD,自代码与 Lua 配置盘点核心系统并撰写 6 个 feature 设计文档。

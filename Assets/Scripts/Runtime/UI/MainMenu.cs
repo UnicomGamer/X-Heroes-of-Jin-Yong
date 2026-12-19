@@ -114,6 +114,28 @@ public class MainMenu : MonoBehaviour
 		versionCheckCanvas.gameObject.SetActive(true);
 		confirmButtonObj.gameObject.SetActive(false);
 		versionTextObj.GetComponent<Text>().text = string.Format("客户端版本: V{0}", "1.1.0.6");
+		if (!AssetBundleManager.IsInited && !AssetBundleManager.IsFailed && !CommonSettings.MOD_MODE)
+		{
+			// 直接打开 MainMenu 场景（跳过 ModSelect→Loading）时补加载资源包，否则主菜单/大地图的 `地图.*` 背景会因 maps AB 未就绪而纯黑。
+			StartCoroutine(EnsureAssetBundlesThenShowMenu());
+		}
+		else
+		{
+			ShowMainMenu();
+		}
+	}
+
+	private IEnumerator EnsureAssetBundlesThenShowMenu()
+	{
+		bool done = false;
+		AssetBundleManager.Init(this, delegate
+		{
+			done = true;
+		});
+		while (!done && !AssetBundleManager.IsFailed)
+		{
+			yield return null;
+		}
 		ShowMainMenu();
 	}
 
