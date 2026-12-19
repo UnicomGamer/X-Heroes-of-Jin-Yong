@@ -1,10 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
 using XLua;
+using Game.Core.Scripting;
 
 
 namespace Game.Core
 {
+	/// <summary>
+	/// Lua 脚本桥接工具（运行时封装层）：供 jygame/*.lua 通过 CS.Game.Core.LuaTool 调用，
+	/// 负责 LuaTable/LuaFunction 与 C# 委托、数组之间的转换。业务 C# 代码不要直接依赖本类。
+	/// </summary>
 	public static class LuaTool
 	{
 		public static CommonSettings.VoidCallBack MakeVoidCallBack(LuaFunction fun)
@@ -52,7 +57,7 @@ namespace Game.Core
 
 		public static LuaTable CreateLuaTable()
 		{
-			return (LuaTable)LuaManager._lua.DoString("return {}")[0];
+			return (LuaTable)LuaScriptRuntime.Env.DoString("return {}")[0];
 		}
 
 		public static LuaTable CreateLuaTable(IEnumerable objs)

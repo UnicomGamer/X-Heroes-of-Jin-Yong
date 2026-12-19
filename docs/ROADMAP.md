@@ -11,7 +11,7 @@
 | R0 | 补链路 / 立断言 | 战斗数值测试 + 配置消费者映射 | 无（先行）|
 | R1 | 修入口缺陷 + 建测试护栏 | `case "battle"` 修复 + 黑屏根因 | R0 |
 | R2 | 扩展接口收敛 | `IExtension` + 注册表 + 默认实现 | R1 |
-| R3 | 运行时解耦 | LuaManager 拆「运行时封装 / 业务入口」 | R2 |
+| R3 | 运行时解耦 ✅ | LuaManager 拆「运行时封装 / 业务入口」 | R2 |
 | R4 | 真逻辑与配置回 C# | RollRoleService 移植 + 类型化 Config | R3 |
 | R5 | 程序集分层 | 11 程序集的目标边界 | R4 |
 | R6 | 接 HybridCLR、移除 xLua | Mod 程序集热更 | R5 |
@@ -39,11 +39,14 @@
 - [x] 「Lua 适配器」实现：[LuaExtensionAdapter.cs](../Assets/Scripts/Runtime/Mod/Adapters/LuaExtensionAdapter.cs) 原样转发回 7 组旧 Lua 回调。[ModManager.SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L29) 调用 `ExtensionRegistry.InstallForEnvironment()`——`MOD_MODE` 下装 Lua 适配器（旧 Mod 的 `jygame/*.lua` 仍生效），非 Mod 用 C# 默认实现。
 - [x] 回归：EditMode 30 用例全过（新增 [ExtensionRegistryTests](../Assets/Tests/EditMode/ExtensionRegistryTests.cs) 4 个）；Play Mode 走通 MainMenu→创角→Map→选人→自动战斗 Win，无新报错。默认 Lua 示例的潜在缺陷与缓存问题见问题清单 #10–#12。
 
-## R3 — 运行时解耦
+## R3 — 运行时解耦 ✅
 
-- [ ] 拆 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs) 成「运行时封装」（LuaEnv 生命周期/加载器）和「业务入口」（GetConfig/Call 语义）。
-- [ ] 5 个 `using XLua` 文件收敛到只剩运行时封装层触碰 xLua 类型。
-- [ ] 5 个 xLua asmref 的边界摸清：哪几个是数据/协议，哪几个是环境宿主。
+- [x] 拆 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L11) 成「运行时封装」+「业务入口」：
+  - 运行时封装层 [Core/Scripting/](../Assets/Scripts/Runtime/Core/Scripting/)：[LuaScriptRuntime.cs](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L21) 独占 `LuaEnv` 生命周期、[JyGameLuaLoader](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L46) 模块加载器、原始 `Call/Call<T>/CallWithIntReturn`、配置表读取与 Lua 表/回调转换；[LuaTool.cs](../Assets/Scripts/Runtime/Core/Scripting/LuaTool.cs#L13) 作为 Lua 脚本桥接工具；[LuaItemResultView.cs](../Assets/Scripts/Runtime/Core/Scripting/LuaItemResultView.cs) 仅在旧 Mod Lua 回调期间把 ItemResult 展开为可读写视图并同步回 C#。
+  - 业务入口 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs) 只保留 `GetConfig*` 缓存与 `Call` 语义转发，不再引用 xLua 类型；`Init/Reload` 清缓存后委托运行时封装层，[LuaSmokeTests](../Assets/Tests/EditMode/LuaSmokeTests.cs#L14) 的程序集断言改走 `LuaScriptRuntime`。
+- [x] 5 个 `using XLua` 文件收敛：R3 前为 LuaManager（环境宿主）+ BattleField/ItemResult/RollRoleUI/LuaTool（协议）；现在只有 `Core/Scripting/` 下 3 个文件（`LuaScriptRuntime`、`LuaTool`、`LuaItemResultView`）触碰 xLua 类型。[ItemResult.data](../Assets/Scripts/Runtime/Item/ItemResult.cs#L29) 从 `LuaTable` 换成 [ItemResultData](../Assets/Scripts/Runtime/Item/ItemResultData.cs#L9)（`DefaultItemExtension` 直接读写，Lua 适配器经 `LuaItemResultView` 同步）；[RollRoleUI.LoadSelection](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L93) 改收 `object` 并在封装层转换；[BattleField.SpritesTable](../Assets/Scripts/Runtime/Combat/BattleField.cs#L207) 返回 object（运行时为真实 Lua 表）。`RollRoleUI` 的 `[LuaCallCSharp]` 标记同步移除，生成包装仍保留（问题 #14）。
+- [x] 5 个 xLua asmref 边界摸清（详见 [SCRIPT_AND_MOD_INVENTORY §6](SCRIPT_AND_MOD_INVENTORY.md#6-lua-运行时xlua-集成点)）：根 [Game.Runtime.asmref](../Assets/XLua/Game.Runtime.asmref) 编入 100 个 `.cs` = Src 23 环境宿主 + Gen 54 协议/绑定生成（含 18 个样例 wrap）+ Examples 18 + Tutorial 5 样例；其余 4 个 Editor asmref 编入 `Game.Editor` 的 9 个代码生成工具/配置（`Src/Editor` 5、`Editor` 2、`Examples/*/Editor` 2），不进运行时。样例噪音记入问题 #13。
+- [x] 回归：EditMode 34 用例全过（新增 [RuntimeDecouplingTests](../Assets/Tests/EditMode/RuntimeDecouplingTests.cs) 4 个）；Play Mode MainMenu→创角（10 问/难度/姓名/头像/欢迎）→Map→测试战斗自动战斗 Win，无新报错。
 
 ## R4 — 真逻辑与配置回 C#
 
@@ -85,7 +88,9 @@
 | 10 | 默认 Lua 示例脚本潜在缺陷：`AddBuff(name,level,round)` 三参重载不存在（C# 方法名是 `Addbuff`）；`RuntimeData.Instance.MapUI` 大小写错误（字段是 `mapUI`）| R2 对译时发现 | ✅ 已在 C# 默认实现按意图处理（`Addbuff` / `mapUI`）；示例天赋与指令不在原版数据中，旧 Mod 走 Lua 适配器行为不变 | R2 |
 | 11 | 默认 Lua `AttackLogic_extendSpecialSkill` 的 `math.abs(a, b)` 只取首参（注释本意似为双方臂力差），原版数据无「扳手腕」 | R2 对译时发现 | 待确认（C# 默认实现按行为等价只取攻击者臂力并加注释；确认后改一处即可）| 待定 |
 | 12 | `TriggerLogic` 的扩展条件名列表首次加载后永不刷新，切换 Mod / 重载 Lua 后失效 | R2 改造时发现 | ✅ 已修（缓存随 `ExtensionRegistry.Revision` 失效）| R2 |
+| 13 | xLua 根 asmref 把 Examples 18 + Tutorial 5 + 样例 Gen wrap 18（共 41 个样例相关文件）编进 `Game.Runtime`；4 个 Editor asmref 还包含 2 个样例编辑器脚本 | R3 asmref 边界盘点 | 待清理（保留 Src 环境宿主 + 必要 Gen wrap，样例/教程移出编译或删除）| R6 |
+| 14 | `RollRoleUI` 的 `[LuaCallCSharp]` 标记在 R3 移除以让业务文件不触碰 xLua；签入的 [Game_UI_RollRoleUIWrap.cs](../Assets/XLua/Gen/Game_UI_RollRoleUIWrap.cs) 仍生效，但重跑 xLua 生成器会丢失该 wrap | R3 改造时发现 | 待处理（R4 移植 / R6 移除前不要盲目重生成，或加回生成配置）| R4/R6 |
 
 ## 下一步
 
-R0–R2 已完成。下一步从 **R3（运行时解耦）** 开始：拆 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs) 的「运行时封装 / 业务入口」，把 5 个 `using XLua` 收敛到运行时封装层，摸清 xLua asmref 边界。
+R0–R3 已完成。下一步从 **R4（真逻辑与配置回 C#）** 开始：移植 `rollrole.lua` 成 `RollRoleService`，并把 `main.lua` 的 `ROOT_getConfigList` 类型化为 `GameConfig`（依赖 R0 [CONFIG_MAP.md](CONFIG_MAP.md)）。

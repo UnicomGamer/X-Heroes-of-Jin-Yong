@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Core.Scripting;
 using Game.Save;
 using NUnit.Framework;
 using XLua;
@@ -28,7 +29,7 @@ namespace Game.Tests
             {
                 GlobalData.CurrentMod = null;
                 string module = "jygame/missing-module.lua";
-                Assert.That(LuaManager.JyGameLuaLoader(ref module), Is.Null);
+                Assert.That(LuaScriptRuntime.JyGameLuaLoader(ref module), Is.Null);
             }
             finally
             {
@@ -48,8 +49,7 @@ namespace Game.Tests
                 Assert.That(LuaManager.GetConfig("MAINMENU_MUSIC"), Is.EqualTo("音乐.武侠回忆"));
                 using (var files = LuaManager.Call<LuaTable>("ROOT_getLuaFiles"))
                     Assert.That(files.Length, Is.EqualTo(9));
-                using (var function = LuaManager._lua.Global.Get<LuaFunction>("ROOT_getConfigList"))
-                    Assert.That(function, Is.Not.Null);
+                Assert.That(LuaScriptRuntime.HasGlobalFunction("ROOT_getConfigList"), Is.True);
             }
             finally
             {

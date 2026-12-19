@@ -11,7 +11,7 @@ namespace Game.Mod.Defaults
 {
 	/// <summary>
 	/// item.lua 默认示例行为的内联实现。
-	/// 扩展词条数据沿用 ItemResult.data（LuaTable）传递，R3 去掉 xLua 类型依赖时再替换容器。
+	/// 扩展词条数据走 ItemResult.data（R3 已从 LuaTable 替换为 C# ItemResultData 容器）。
 	/// </summary>
 	public class DefaultItemExtension : IItemExtension
 	{
@@ -19,11 +19,11 @@ namespace Game.Mod.Defaults
 		{
 			if (itemTrigger.Name == "提升定力")
 			{
-				itemResult.data.Set<string, double>("dingli", double.Parse(itemTrigger.Argvs[0], CultureInfo.InvariantCulture));
+				itemResult.data.Set("dingli", double.Parse(itemTrigger.Argvs[0], CultureInfo.InvariantCulture));
 			}
 			else if (itemTrigger.Name == "清除所有BUFF")
 			{
-				itemResult.data.Set<string, bool>("clearbuffs", true);
+				itemResult.data.Set("clearbuffs", true);
 			}
 		}
 
@@ -41,7 +41,7 @@ namespace Game.Mod.Defaults
 		{
 			if (result.data.ContainsKey("dingli"))
 			{
-				object value = result.data.Get<string, object>("dingli");
+				object value = result.data.Get("dingli");
 				role.dingli = (int)(role.dingli + Convert.ToDouble(value, CultureInfo.InvariantCulture));
 			}
 		}

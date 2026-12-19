@@ -2,8 +2,8 @@ using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.UI;
-using XLua;
 using Game.Core;
+using Game.Core.Scripting;
 using Game.Quest;
 using Game.Items;
 using Game.Roles;
@@ -13,7 +13,7 @@ using Game.Assets;
 
 namespace Game.UI
 {
-	[LuaCallCSharp]
+	// 原 [LuaCallCSharp] 标记已移除（R3 起业务文件不引用 xLua 类型）；生成包装仍保留在 Assets/XLua/Gen/Game_UI_RollRoleUIWrap.cs。
 	public class RollRoleUI : MonoBehaviour
 	{
 		public GameObject rolePanelObj;
@@ -87,14 +87,13 @@ namespace Game.UI
 			}
 		}
 
-		public void LoadSelection(string title, LuaTable opts, LuaFunction callback)
+		/// <summary>
+		/// rollrole.lua 的兼容入口：由 xLua 生成包装传入 LuaTable/LuaFunction（此处以 object 接收，避免业务文件引用 xLua 类型）。
+		/// </summary>
+		public void LoadSelection(string title, object opts, object callback)
 		{
-			List<string> list = new List<string>();
-			opts.ForEach(delegate(object key, object value)
-			{
-				list.Add(value.ToString());
-			});
-			LoadSelection(title, list, LuaTool.MakeIntCallBack(callback));
+			List<string> list = LuaScriptRuntime.ReadStringList(opts);
+			LoadSelection(title, list, LuaScriptRuntime.MakeIntCallback(callback));
 		}
 
 		public void LoadSelection(string title, List<string> opts, CommonSettings.IntCallBack callback)

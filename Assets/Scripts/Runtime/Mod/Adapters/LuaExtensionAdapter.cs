@@ -1,6 +1,7 @@
 using System;
 using Game.Combat;
 using Game.Core;
+using Game.Core.Scripting;
 using Game.Items;
 using Game.Mod.Abstraction;
 using Game.Quest;
@@ -83,17 +84,26 @@ namespace Game.Mod.Adapters
 
 		public void OnTryUse(Role sourceRole, Role targetRole, Trigger itemTrigger, ItemResult itemResult)
 		{
-			LuaManager.Call("ITEM_OnTryUse", sourceRole, targetRole, itemTrigger, itemResult);
+			using (LuaScriptRuntime.BeginItemResultView(itemResult, out object luaResult))
+			{
+				LuaManager.Call("ITEM_OnTryUse", sourceRole, targetRole, itemTrigger, luaResult);
+			}
 		}
 
 		public void OnItemResultRun(ItemResult result, BattleSprite targetSprite, BattleField battleField)
 		{
-			LuaManager.Call("ITEM_OnItemResultRun", result, targetSprite, battleField);
+			using (LuaScriptRuntime.BeginItemResultView(result, out object luaResult))
+			{
+				LuaManager.Call("ITEM_OnItemResultRun", luaResult, targetSprite, battleField);
+			}
 		}
 
 		public void OnUseUpgradeItem(ItemResult result, Role role)
 		{
-			LuaManager.Call("ITEM_OnUseUpgradeItem", result, role);
+			using (LuaScriptRuntime.BeginItemResultView(result, out object luaResult))
+			{
+				LuaManager.Call("ITEM_OnUseUpgradeItem", luaResult, role);
+			}
 		}
 
 		public void OnResourcesInitialized()

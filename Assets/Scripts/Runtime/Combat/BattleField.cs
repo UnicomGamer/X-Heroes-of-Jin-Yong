@@ -1,10 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using XLua;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Core;
+using Game.Core.Scripting;
 using Game.Items;
 using Game.UI;
 using Game.Roles;
@@ -203,11 +203,12 @@ namespace Game.Combat
 			}
 		}
 
-		public LuaTable SpritesTable
+		/// <summary>供 jygame/*.lua 通过 pairs 遍历；返回 object（实际为 Lua 表），业务文件不引用 xLua 类型。</summary>
+		public object SpritesTable
 		{
 			get
 			{
-				return Sprites.toLuaTable();
+				return LuaScriptRuntime.CreateScriptTable(Sprites);
 			}
 		}
 

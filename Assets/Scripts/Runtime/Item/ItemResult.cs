@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using XLua;
 using Game.Combat;
-using Game.Core;
 
 
 namespace Game.Items
@@ -28,6 +26,6 @@ namespace Game.Items
 
 		public IEnumerable<Buff> Buffs;
 
-		public LuaTable data = LuaTool.CreateLuaTable();
+		public ItemResultData data = new ItemResultData();
 	}
 }

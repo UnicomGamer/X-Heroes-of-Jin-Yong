@@ -16,9 +16,9 @@
 
 ## 2. 自动化测试
 
-`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → **26 个用例全部 Passed**，0 失败 0 报错。
+`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → 基线 **26 个用例全部 Passed**，0 失败 0 报错（R2 新增 `ExtensionRegistryTests` 4 个、R3 新增 `RuntimeDecouplingTests` 4 个，当前共 **34 个用例全部 Passed**）。
 
-覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（创角难度分支）、`ResourceCatalogTests`（内置资源目录）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
+覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（创角难度分支）、`ResourceCatalogTests`（内置资源目录），以及 R2/R3 的 `ExtensionRegistryTests`（扩展接口注册表/默认实现/Lua 适配器）、`RuntimeDecouplingTests`（运行时封装层边界与物品数据容器）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
 
 ## 3. 新建角色流程（端到端实测）
 

@@ -17,7 +17,7 @@
 | `RuntimeData` 既是会话数据又是界面持有者 | `Session`（纯数据）+ 明确的 UI 绑定，告别双向引用 |
 | 单 `CurrentMod` 覆盖 | 多 Mod 合并 + 依赖 + 加载顺序 + 存档隔离 |
 
-关键次序（来自盘点）：**先拆 LuaManager 的「运行时封装」和「业务入口」，再建扩展接口，再切 HybridCLR。** 不能在没理清 30 个回调边界之前就换底座。
+关键次序（来自盘点）：**先拆 LuaManager 的「运行时封装」和「业务入口」，再建扩展接口，再切 HybridCLR。** 不能在没理清 30 个回调边界之前就换底座。（R2 扩展接口收敛、R3 运行时解耦已完成，见 [ROADMAP](ROADMAP.md)。）
 
 ## 2. 脚本运行时决策（D-003 的落地）
 
@@ -76,8 +76,8 @@ Game.Bootstrap ──► Game.UI ──► Game.Gameplay ──► Game.Data
 ### 3.1 拆程序集之前必须钉死的耦合点
 
 - **`RuntimeData` 同时持有 `mapUI`、`roleSelectUI`。** Gameplay 抽离时，这两个字段要变成「UI 通过显式绑定注册」，而不是 Session 反过来 new UI。
-- **5 个 `using XLua` 的文件。** 其中 4 个（BattleField/ItemResult/RollRoleUI/LuaTool）依赖 xLua 类型做协议，只有 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs) 是环境宿主。
-- **asmref 边界。** 5 个 xLua asmref 编进 Game.Runtime，切 HybridCLR 时要一并处理，不是删 LuaManager 就完事。
+- **xLua 边界（R3 已收敛）：** 原 5 个 `using XLua` 文件中 LuaManager 是环境宿主，BattleField/ItemResult/RollRoleUI/LuaTool 传递协议类型。R3 后业务文件零 xLua 引用，只剩 [Core/Scripting/](../Assets/Scripts/Runtime/Core/Scripting/) 三个封装文件：[LuaScriptRuntime](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L21)（环境宿主）、[LuaTool](../Assets/Scripts/Runtime/Core/Scripting/LuaTool.cs#L13) 与 [LuaItemResultView](../Assets/Scripts/Runtime/Core/Scripting/LuaItemResultView.cs)（协议桥接）。
+- **asmref 边界。** 5 个 xLua asmref 中只有根 [Game.Runtime.asmref](../Assets/XLua/Game.Runtime.asmref) 进 `Game.Runtime`（`Src` 23 环境宿主 + `Gen` 54 数据/协议绑定 + Examples/Tutorial 23 样例噪音）；其余 4 个 Editor asmref 进 `Game.Editor`（代码生成工具/配置）。盘点见 [SCRIPT_AND_MOD_INVENTORY §6](SCRIPT_AND_MOD_INVENTORY.md#6-lua-运行时xlua-集成点)，切 HybridCLR 时要一并处理（问题 #13）。
 
 ## 4. 配置系统
 
