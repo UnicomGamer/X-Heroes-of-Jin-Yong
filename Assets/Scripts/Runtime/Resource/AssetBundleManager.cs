@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
@@ -168,7 +168,7 @@ namespace Game.Assets
 
 		public static void LoadModResources(CommonSettings.VoidCallBack callback)
 		{
-			string url = ModManager.ModBaseUrl + "/index.xml";
+			string url = ResourcePaths.ModBaseUrl + "/index.xml";
 			Tools.getFileContentFromUrl(_parent, url, delegate(string str)
 			{
 				ModResourcesData modResourcesData = Tools.DeserializeXML<ModResourcesData>(str);
@@ -226,7 +226,7 @@ namespace Game.Assets
 			}
 			else if (text.EndsWith(".xml"))
 			{
-				_parent.StartCoroutine(ModEditorResourceManager.LoadXml(_parent.GetComponent<LoadingUI>(), text, delegate
+				_parent.StartCoroutine(ModEditorResourceManager.LoadXml(text, delegate
 				{
 					LoadNextModResource(callback);
 				}));

@@ -1,11 +1,11 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Combat;
 using Game.Assets;
 using Game.Roles;
 
-public class BattleRoleListPanelUI : MonoBehaviour
+public class BattleRoleListPanelUI : MonoBehaviour, IBattleRoleListPanel
 {
 	public GameObject RoleItemObj;
 
@@ -13,11 +13,11 @@ public class BattleRoleListPanelUI : MonoBehaviour
 
 	public GameObject RolePanelObj;
 
-	public void Show(IEnumerable<BattleSprite> sprites)
+	public void Show(IEnumerable<IBattleSprite> sprites)
 	{
 		SelectMenu component = SelectMenuObj.GetComponent<SelectMenu>();
 		component.Clear();
-		foreach (BattleSprite sprite in sprites)
+		foreach (IBattleSprite sprite in sprites)
 		{
 			Role role = sprite.Role;
 			GameObject gameObject = Object.Instantiate(RoleItemObj);

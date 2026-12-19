@@ -1,7 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Game.Core;
+using Game.Data;
 
 namespace Game.Save
 {
@@ -16,6 +17,11 @@ namespace Game.Save
 		public static Dictionary<string, string> KeyValues = new Dictionary<string, string>();
 
 		private static ModInfo _modCache = null;
+
+		static GlobalData()
+		{
+			DataHooks.ModModeProvider = () => CurrentMod != null;
+		}
 
 		public static ModInfo CurrentMod
 		{

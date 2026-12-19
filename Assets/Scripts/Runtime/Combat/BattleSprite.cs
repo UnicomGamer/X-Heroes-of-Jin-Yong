@@ -1,9 +1,10 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Core;
+using Game.Data;
 using Game.Maps;
 using Game.Assets;
 using Game.UI;
@@ -13,7 +14,7 @@ using Game.Quest;
 
 namespace Game.Combat
 {
-	public class BattleSprite : MonoBehaviour
+	public class BattleSprite : MonoBehaviour, IBattleSprite
 	{
 		public GameObject HpSliderObj;
 
@@ -502,7 +503,7 @@ namespace Game.Combat
 			if (ParentBattleField != null && ParentBattleField.currentSprite != this && ParentBattleField.Status == BattleStatus.UISelectAction)
 			{
 				ParentBattleField.ShowRole(Role);
-				GetComponentInChildren<ToolTipUI>().HideToolTip();
+				ComponentInterfaces.GetInChildren<IToolTip>(base.gameObject)?.HideToolTip();
 			}
 		}
 
@@ -721,6 +722,34 @@ namespace Game.Combat
 				}
 			}
 			return null;
+		}
+
+		IBuffInstance IBattleSprite.GetBuff(string name)
+		{
+			return GetBuff(name);
+		}
+
+		public int GetBuffLevel(string name)
+		{
+			BuffInstance buff = GetBuff(name);
+			return buff != null ? buff.Level : 0;
+		}
+
+		SkillBox IBattleSprite.CurrentSkill
+		{
+			get
+			{
+				return CurrentSkill;
+			}
+			set
+			{
+				CurrentSkill = value;
+			}
+		}
+
+		public void ClearBuffs()
+		{
+			Buffs.Clear();
 		}
 
 		public List<RoundBuffResult> RunBuffs()

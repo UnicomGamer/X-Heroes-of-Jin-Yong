@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -54,7 +54,7 @@ public class SceneSelectUI : MonoBehaviour
 			string battleKey = item.Key;
 			gameObject.GetComponent<Button>().onClick.AddListener(delegate
 			{
-				GameEngine gm = RuntimeData.Instance.gameEngine;
+				IGameSession gm = RuntimeData.Instance.gameEngine;
 				gm.CurrentSceneValue = battleKey;
 				titleText.text = "请选择战斗难度..";
 				selectMenu.Clear();
@@ -116,7 +116,7 @@ public class SceneSelectUI : MonoBehaviour
 					}
 				}
 				Battle battle = ResourceManager.Get<Battle>(towerMap.Key);
-				GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+				IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 				gameEngine.currentTower = tower3;
 				gameEngine.CurrentTowerIndex = num;
 				bonuses.Clear();
@@ -143,7 +143,7 @@ public class SceneSelectUI : MonoBehaviour
 
 	private void towerMapFinished(string result)
 	{
-		GameEngine gm = RuntimeData.Instance.gameEngine;
+		IGameSession gm = RuntimeData.Instance.gameEngine;
 		if (result.Equals("win"))
 		{
 			judgeTowerNick();
@@ -273,7 +273,7 @@ public class SceneSelectUI : MonoBehaviour
 
 	public void judgeTowerNick()
 	{
-		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+		IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 		foreach (TowerNick nick in gameEngine.currentTower.Maps[gameEngine.CurrentTowerIndex].Nicks)
 		{
 			ModData.addNick(nick.Name);
@@ -290,7 +290,7 @@ public class SceneSelectUI : MonoBehaviour
 			{
 				break;
 			}
-			GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+			IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 			List<TowerItem> items = gameEngine.currentTower.Maps[gameEngine.CurrentTowerIndex].Items;
 			TowerItem towerItem = items[Tools.GetRandomInt(0, items.Count - 1) % items.Count];
 			string key = "bonus_" + towerItem.Key;
@@ -326,7 +326,7 @@ public class SceneSelectUI : MonoBehaviour
 
 	public Story towerGetBonusStory()
 	{
-		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+		IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 		Story story = new Story();
 		for (int i = 0; i <= gameEngine.CurrentTowerIndex; i++)
 		{
@@ -355,7 +355,7 @@ public class SceneSelectUI : MonoBehaviour
 	private void Start()
 	{
 		Init();
-		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+		IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 		if (gameEngine.battleType == BattleType.Tower)
 		{
 			LoadTowers();

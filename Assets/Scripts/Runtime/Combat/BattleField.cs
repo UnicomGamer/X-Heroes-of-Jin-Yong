@@ -1,12 +1,11 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Core;
-using Game.Core.Scripting;
+using Game.Data;
 using Game.Items;
-using Game.UI;
 using Game.Roles;
 using Game.Maps;
 using Game.Assets;
@@ -15,7 +14,7 @@ using Game.Mod.Abstraction;
 
 namespace Game.Combat
 {
-	public class BattleField : MonoBehaviour
+	public class BattleField : MonoBehaviour, IBattleField
 	{
 		private delegate void StatusLogicFun();
 
@@ -128,14 +127,6 @@ namespace Game.Combat
 			}
 		}
 
-		public SelectMenu selectMenu
-		{
-			get
-			{
-				return selectMenuObj.GetComponent<SelectMenu>();
-			}
-		}
-
 		public Button cancelButton
 		{
 			get
@@ -152,27 +143,35 @@ namespace Game.Combat
 			}
 		}
 
-		public ItemMenu itemMenu
+		public IItemMenu itemMenu
 		{
 			get
 			{
-				return itemPanelObj.GetComponent<ItemMenu>();
+				return ComponentInterfaces.Get<IItemMenu>(itemPanelObj);
 			}
 		}
 
-		public MessageBoxUI messageBox
+		public IMessageBox messageBox
 		{
 			get
 			{
-				return messageBoxObj.GetComponent<MessageBoxUI>();
+				return ComponentInterfaces.Get<IMessageBox>(messageBoxObj);
 			}
 		}
 
-		public ItemSkillDetailPanelUI itemDetailPanel
+		public IItemSkillDetailPanel itemDetailPanel
 		{
 			get
 			{
-				return itemDetailPanelObj.GetComponent<ItemSkillDetailPanelUI>();
+				return ComponentInterfaces.Get<IItemSkillDetailPanel>(itemDetailPanelObj);
+			}
+		}
+
+		private IBattleSkillSelectPanel SkillSelectPanel
+		{
+			get
+			{
+				return ComponentInterfaces.Get<IBattleSkillSelectPanel>(SkillSelectPanelObj);
 			}
 		}
 
@@ -208,7 +207,7 @@ namespace Game.Combat
 		{
 			get
 			{
-				return LuaScriptRuntime.CreateScriptTable(Sprites);
+				return LuaManager.CreateScriptTable(Sprites);
 			}
 		}
 
@@ -262,8 +261,8 @@ namespace Game.Combat
 				background.sprite = Resource.GetBattleBg("zhulin");
 			}
 			yield return 0;
-			selectMenu.Clear();
-			selectMenu.Hide();
+			ClearSelectMenu();
+			HideSelectMenu();
 			cancelButton.gameObject.SetActive(false);
 			screenEffectCover.SetActive(false);
 			battleResultObj.SetActive(false);
@@ -324,19 +323,15 @@ namespace Game.Combat
 		private void Start()
 		{
 			AttackLogic.field = this;
-			if (!RuntimeData.Instance.IsInited)
-			{
-				RuntimeData.Instance.Init();
-			}
-			RuntimeData.Instance.battleFieldUI = this;
+			DataHooks.EnsureSessionInitialized?.Invoke();
 			InitStatusMap();
 			InitMoveBlocks();
 			_ai = new BattleAI(this);
-			if (RuntimeData.Instance.gameEngine.BattleSelectRole_GeneratedBattle == null)
+			if (DataHooks.GeneratedBattle == null)
 			{
-				RuntimeData.Instance.gameEngine.BattleSelectRole_GeneratedBattle = ResourceManager.Get<Battle>("测试战斗");
+				DataHooks.GeneratedBattle = ResourceManager.Get<Battle>("测试战斗");
 			}
-			StartCoroutine(Init(RuntimeData.Instance.gameEngine.BattleSelectRole_GeneratedBattle));
+			StartCoroutine(Init(DataHooks.GeneratedBattle));
 		}
 
 		private void Update()
@@ -439,7 +434,7 @@ namespace Game.Combat
 				}
 				if (rolePanelObj.activeSelf)
 				{
-					rolePanelObj.GetComponent<RolePanelUI>().Hide();
+					ComponentInterfaces.Get<IRolePanel>(rolePanelObj)?.Hide();
 				}
 			}
 			if (GameInput.Pressed("ShowBars"))
@@ -1096,9 +1091,9 @@ namespace Game.Combat
 				ClearAllBlocks();
 				itemMenu.Hide();
 				cancelButton.gameObject.SetActive(false);
-				messageBox.gameObject.SetActive(false);
-				selectMenu.Hide();
-				itemDetailPanel.gameObject.SetActive(false);
+				messageBox.Hide();
+				HideSelectMenu();
+				itemDetailPanel.Hide();
 				spriteActionMenu.gameObject.SetActive(false);
 				OnAI(currentSprite);
 			}
@@ -1207,18 +1202,18 @@ namespace Game.Combat
 
 		private void RefreshSkillPanel()
 		{
-			SkillSelectPanelObj.GetComponent<BattleSkillSelectPanelUI>().Clear();
+			SkillSelectPanel.Clear();
 			foreach (SkillBox avaliableSkill in currentSprite.Role.GetAvaliableSkills())
 			{
 				SkillBox cs = avaliableSkill;
 				GameObject gameObject = UnityEngine.Object.Instantiate(skillSelectItemObj);
-				gameObject.GetComponent<BattleSkillSelectItemUI>().Bind(cs, currentSprite);
+				ComponentInterfaces.Get<IBattleSkillSelectItem>(gameObject).Bind(cs, currentSprite);
 				gameObject.transform.Find("Button").GetComponent<Button>().onClick.AddListener(delegate
 				{
 					if (cs.Status == SkillStatus.Ok)
 					{
 						currentSprite.CurrentSkill = cs;
-						SkillSelectPanelObj.GetComponent<BattleSkillSelectPanelUI>().SetCurrent(cs);
+						SkillSelectPanel.SetCurrent(cs);
 					}
 					else if (cs.Status == SkillStatus.NoBalls)
 					{
@@ -1237,10 +1232,10 @@ namespace Game.Combat
 						ShowPopSuggestText("该技能被封印了");
 					}
 				});
-				SkillSelectPanelObj.GetComponent<BattleSkillSelectPanelUI>().AddItem(gameObject);
+				SkillSelectPanel.AddItem(gameObject);
 				if (currentSprite.CurrentSkill == cs)
 				{
-					SkillSelectPanelObj.GetComponent<BattleSkillSelectPanelUI>().SetCurrent(cs);
+					SkillSelectPanel.SetCurrent(cs);
 				}
 			}
 		}
@@ -1252,7 +1247,7 @@ namespace Game.Combat
 			actionBarRoleHeadObj.GetComponent<Image>().sprite = Resource.GetImage(currentSprite.Role.Head);
 			spriteActionMenu.SetActive(true);
 			spriteActionMenu.transform.Find("SuggestKeyText").gameObject.SetActive(!CommonSettings.TOUCH_MODE);
-			SkillSelectPanelObj.GetComponent<BattleSkillSelectPanelUI>().SetCurrent(currentSprite.CurrentSkill);
+			SkillSelectPanel.SetCurrent(currentSprite.CurrentSkill);
 		}
 
 		private void OnSelectSkill()
@@ -1275,7 +1270,7 @@ namespace Game.Combat
 			cancelButton.gameObject.SetActive(true);
 			cancelButton.onClick.AddListener(delegate
 			{
-				selectMenu.Hide();
+				HideSelectMenu();
 				ClearAllBlocks();
 				cancelButton.onClick.RemoveAllListeners();
 				cancelButton.gameObject.SetActive(false);
@@ -1528,7 +1523,7 @@ namespace Game.Combat
 			{
 				return null;
 			}
-			if (!RuntimeData.Instance.FriendlyFire && source.Team == sprite.Team && !skill.HitSelf)
+			if (!DataHooks.FriendlyFire && source.Team == sprite.Team && !skill.HitSelf)
 			{
 				return null;
 			}
@@ -1553,7 +1548,7 @@ namespace Game.Combat
 			{
 				Die(sprite, attackResult);
 			}
-			List<BattleSprite> list = new List<BattleSprite>();
+			List<IBattleSprite> list = new List<IBattleSprite>();
 			foreach (AttackCastInfo item in attackResult.castInfo)
 			{
 				if (item.type == AttackCastInfoType.ATTACK_TEXT)
@@ -1578,6 +1573,41 @@ namespace Game.Combat
 				}
 			}
 			return sprite;
+		}
+
+		IEnumerable<IBattleSprite> IBattleField.Sprites
+		{
+			get
+			{
+				return Sprites;
+			}
+		}
+
+		void IBattleField.Attack(IBattleSprite source, SkillBox skill, int x, int y)
+		{
+			if (source is BattleSprite battleSprite)
+			{
+				Attack(battleSprite, skill, x, y);
+			}
+		}
+
+		private void HideSelectMenu()
+		{
+			selectMenuObj.SetActive(false);
+		}
+
+		private void ClearSelectMenu()
+		{
+			Transform content = selectMenuObj.transform.Find("SelectPanel").Find("SelectContent");
+			if (content == null)
+			{
+				return;
+			}
+			foreach (Transform item in content)
+			{
+				Destroy(item.gameObject);
+			}
+			content.DetachChildren();
 		}
 
 		public void Log(string msg)
@@ -1668,7 +1698,7 @@ namespace Game.Combat
 		private void OnSelectItem()
 		{
 			Suggest("选择使用的物品");
-			itemMenu.Show("选择要使用的物品", RuntimeData.Instance.GetItems(ItemType.Costa), delegate(object ret)
+			itemMenu.Show("选择要使用的物品", DataHooks.GetItems(ItemType.Costa), delegate(object ret)
 			{
 				itemMenu.Hide();
 				ItemInstance item = ret as ItemInstance;
@@ -1796,8 +1826,8 @@ namespace Game.Combat
 			{
 				AudioManager.Instance.PlayEffect("音效.恢复类物品");
 			}
-			RuntimeData.Instance.addItem(item, -1);
-			if (RuntimeData.Instance.GameMode != "normal")
+			DataHooks.AddItem(item, -1);
+			if (DataHooks.GameMode != "normal")
 			{
 				target.ItemCd += item.Cooldown;
 			}
@@ -1975,7 +2005,7 @@ namespace Game.Combat
 
 		public void ShowRole(Role role)
 		{
-			rolePanelObj.GetComponent<RolePanelUI>().Show(role, null, false);
+			ComponentInterfaces.Get<IRolePanel>(rolePanelObj)?.Show(role, null, false);
 		}
 
 		private void OnWin()
@@ -1990,10 +2020,7 @@ namespace Game.Combat
 
 		public void OnBattleResultConfirm()
 		{
-			if (RuntimeData.Instance.gameEngine.BattleSelectRole_BattleCallback != null)
-			{
-				RuntimeData.Instance.gameEngine.BattleSelectRole_BattleCallback((!_win) ? "lose" : "win");
-			}
+			DataHooks.NotifyBattleResult((!_win) ? "lose" : "win");
 		}
 
 		public void ShowBattleResult(bool win)
@@ -2001,16 +2028,23 @@ namespace Game.Combat
 			if (win)
 			{
 				battleResultObj.transform.Find("ResultText").GetComponent<Text>().text = "战斗胜利";
-				BonusLogic bonusLogic = new BonusLogic(_battle);
-				battleResultObj.transform.Find("DetailText").GetComponent<Text>().text = "获得金钱：" + bonusLogic.Money + "           获得经验：" + bonusLogic.Exp + "/每人" + ((bonusLogic.Yuanbao != 0) ? ("          获得元宝:" + bonusLogic.Yuanbao) : string.Empty);
-				battleResultObj.transform.Find("ItemMenu").GetComponent<ItemMenu>().Show(string.Empty, bonusLogic.Items, delegate(object ret)
+				IBattleBonus bonusLogic = DataHooks.CreateBattleBonus(_battle);
+				if (bonusLogic != null)
 				{
-					ItemInstance item = ret as ItemInstance;
-					itemDetailPanel.Show(item, ItemDetailMode.Disable);
-				});
+					battleResultObj.transform.Find("DetailText").GetComponent<Text>().text = "获得金钱：" + bonusLogic.Money + "           获得经验：" + bonusLogic.Exp + "/每人" + ((bonusLogic.Yuanbao != 0) ? ("          获得元宝:" + bonusLogic.Yuanbao) : string.Empty);
+					ComponentInterfaces.Get<IItemMenu>(battleResultObj.transform.Find("ItemMenu").gameObject)?.Show(string.Empty, bonusLogic.Items, delegate(object ret)
+					{
+						ItemInstance item = ret as ItemInstance;
+						itemDetailPanel.Show(item, ItemDetailMode.Disable);
+					});
+					bonusLogic.Run();
+				}
+				else
+				{
+					battleResultObj.transform.Find("DetailText").GetComponent<Text>().text = string.Empty;
+				}
 				battleResultObj.transform.Find("DetailText").gameObject.SetActive(true);
 				battleResultObj.transform.Find("ItemMenu").gameObject.SetActive(true);
-				bonusLogic.Run();
 			}
 			else
 			{
@@ -2038,7 +2072,7 @@ namespace Game.Combat
 
 		public void RoleListButtonClicked()
 		{
-			BattleRoleListPanelObj.GetComponent<BattleRoleListPanelUI>().Show(Sprites);
+			ComponentInterfaces.Get<IBattleRoleListPanel>(BattleRoleListPanelObj)?.Show(Sprites);
 		}
 
 		public void ShowPopSuggestText(string text)

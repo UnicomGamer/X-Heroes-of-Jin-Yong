@@ -1,8 +1,9 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using Game.Core;
+using Game.Combat;
 
-public class MessageBoxUI : MonoBehaviour
+public class MessageBoxUI : MonoBehaviour, IMessageBox
 {
 	private CommonSettings.VoidCallBack _callback;
 
@@ -15,6 +16,11 @@ public class MessageBoxUI : MonoBehaviour
 		base.transform.Find("Button").Find("Text").GetComponent<Text>()
 			.text = confirmText;
 		_callback = callback;
+	}
+
+	public void Hide()
+	{
+		base.gameObject.SetActive(false);
 	}
 
 	public void OnConfirmed()

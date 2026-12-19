@@ -1,0 +1,9 @@
+{
+  "name": "Game.Mod.Abstraction",
+  "rootNamespace": "Game",
+  "references": [
+    "Game.Runtime",
+    "Game.Data"
+  ],
+  "allowUnsafeCode": true
+}

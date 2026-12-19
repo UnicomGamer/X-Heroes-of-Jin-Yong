@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -15,6 +15,7 @@ using Game.Mod.Abstraction;
 using Game.Quest;
 using Game.Roles;
 using Game.Save;
+using Game.Data;
 using Game.UI;
 
 namespace Game.Assets
@@ -23,13 +24,24 @@ namespace Game.Assets
 	{
 		private static bool _inited = false;
 
+		static ResourceManager()
+		{
+			DataHooks.ModSpriteProvider = ModEditorResourceManager.GetSprite;
+			DataHooks.MapSpriteProvider = AssetBundleManager.GetMap;
+			DataHooks.BattleBgProvider = AssetBundleManager.GetBattleBg;
+			DataHooks.ModHasAudioProvider = key => ModEditorResourceManager.audios.ContainsKey(key);
+			DataHooks.ModAudioProvider = ModEditorResourceManager.GetAudioClip;
+			DataHooks.AudioProvider = delegate(string key, Action<AudioClip> callback)
+			{
+				callback(AssetBundleManager.GetAudio(key));
+			};
+		}
+
 		private static string _detail = string.Empty;
 
 		private static float _progress = 0f;
 
 		private static List<string> visitedUri = new List<string>();
-
-		private static Dictionary<Type, Dictionary<string, object>> _values = new Dictionary<Type, Dictionary<string, object>>();
 
 		public static string detail
 		{
@@ -170,45 +182,22 @@ namespace Game.Assets
 
 		public static T Get<T>(string key)
 		{
-			foreach (Type key2 in _values.Keys)
-			{
-				if (typeof(T) == key2 && _values[key2].ContainsKey(key))
-				{
-					return (T)_values[key2][key];
-				}
-			}
-			return default(T);
+			return DataRegistry.Get<T>(key);
 		}
 
 		public static IEnumerable<T> GetAll<T>()
 		{
-			if (_values.ContainsKey(typeof(T)))
-			{
-				return _values[typeof(T)].Values.Cast<T>();
-			}
-			return null;
+			return DataRegistry.GetAll<T>();
 		}
 
 		public static T GetRandom<T>()
 		{
-			return (T)_values[typeof(T)].Values.ToList()[Tools.GetRandomInt(0, _values[typeof(T)].Count - 1)];
+			return DataRegistry.GetRandom<T>();
 		}
 
 		public static T GetRandomInCondition<T>(CommonSettings.JudgeCallback judgeCallback, int retryTime = 100)
 		{
-			int num = 0;
-			T random;
-			do
-			{
-				num++;
-				if (num > retryTime)
-				{
-					return default(T);
-				}
-				random = GetRandom<T>();
-			}
-			while (!judgeCallback(random));
-			return random;
+			return DataRegistry.GetRandomInCondition<T>(judgeCallback, retryTime);
 		}
 
 		public static void LoadResource<T>(string uri, string nodepath) where T : BasePojo
@@ -253,23 +242,17 @@ namespace Game.Assets
 				{
 					xmlDocument.LoadXml(AssetBundleManager.GetXml(uri.Split('.')[0]));
 				}
-				Dictionary<string, object> dictionary = null;
-				dictionary = ((!_values.ContainsKey(typeof(T))) ? new Dictionary<string, object>() : _values[typeof(T)]);
 				foreach (XmlNode item in xmlDocument.SelectNodes(nodepath))
 				{
 					T value = BasePojo.Create<T>(item.OuterXml);
-					if (dictionary.ContainsKey(value.PK))
+					if (DataRegistry.Contains<T>(value.PK))
 					{
 						Debug.LogError("重复key:" + value.PK + ",xml=" + uri);
 					}
 					else
 					{
-						dictionary.Add(value.PK, value);
+						DataRegistry.Add<T>(value.PK, value);
 					}
-				}
-				if (!_values.ContainsKey(typeof(T)))
-				{
-					_values.Add(typeof(T), dictionary);
 				}
 			}
 			catch (Exception ex)
@@ -281,19 +264,13 @@ namespace Game.Assets
 
 		private static void Clear()
 		{
-			_values.Clear();
+			DataRegistry.Clear();
 			visitedUri.Clear();
 		}
 
 		public static void Add<T>(string pk, object obj)
 		{
-			Dictionary<string, object> dictionary = null;
-			dictionary = ((!_values.ContainsKey(typeof(T))) ? new Dictionary<string, object>() : _values[typeof(T)]);
-			dictionary[pk] = obj;
-			if (!_values.ContainsKey(typeof(T)))
-			{
-				_values.Add(typeof(T), dictionary);
-			}
+			DataRegistry.Add<T>(pk, obj);
 		}
 	}
 }

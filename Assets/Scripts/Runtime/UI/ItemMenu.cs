@@ -1,12 +1,13 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Core;
 using Game.Items;
+using Game.Combat;
 
 namespace Game.UI
 {
-	public class ItemMenu : MonoBehaviour
+	public class ItemMenu : MonoBehaviour, IItemMenu
 	{
 		public GameObject ItemPrefab;
 

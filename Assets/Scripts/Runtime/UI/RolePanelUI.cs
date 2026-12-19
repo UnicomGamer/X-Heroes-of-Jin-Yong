@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Combat;
@@ -8,7 +8,7 @@ using Game.UI;
 using Game.Roles;
 using Game.Assets;
 
-public class RolePanelUI : MonoBehaviour
+public class RolePanelUI : MonoBehaviour, IRolePanel
 {
 	public GameObject RoleHeadImageObj;
 
@@ -229,7 +229,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddBili()
 	{
-		if (_role.bili <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.bili <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.bili++;
 			_role.leftpoint--;
@@ -240,7 +240,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddWuxing()
 	{
-		if (_role.wuxing <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.wuxing <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.wuxing++;
 			_role.leftpoint--;
@@ -251,7 +251,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddShenfa()
 	{
-		if (_role.shenfa <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.shenfa <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.shenfa++;
 			_role.leftpoint--;
@@ -262,7 +262,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddFuyuan()
 	{
-		if (_role.fuyuan <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.fuyuan <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.fuyuan++;
 			_role.leftpoint--;
@@ -273,7 +273,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddGengu()
 	{
-		if (_role.gengu <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.gengu <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.gengu++;
 			_role.leftpoint--;
@@ -284,7 +284,7 @@ public class RolePanelUI : MonoBehaviour
 
 	public void AddDingli()
 	{
-		if (_role.dingli <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !GameEngine.IsMobilePlatform && _isActive)
+		if (_role.dingli <= CommonSettings.MAX_ATTRIBUTE && _role.leftpoint > 0 && !CommonSettings.IsMobilePlatform && _isActive)
 		{
 			_role.dingli++;
 			_role.leftpoint--;

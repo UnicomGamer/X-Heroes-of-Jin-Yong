@@ -1,4 +1,4 @@
-using Game.Combat;
+﻿using Game.Combat;
 using Game.Core;
 using Game.Items;
 using Game.Quest;
@@ -23,23 +23,24 @@ namespace Game.Mod.Abstraction
 	/// <summary>
 	/// 战斗流程扩展。对应旧脚本 battle.lua 的 BATTLE_* 回调；
 	/// 内置默认实现为 DefaultBattleExtension，旧 Mod 覆写由 LuaExtensionAdapter 兼容。
+	/// 参数使用 Data 层抽象契约（IBattleField/IBattleSprite），扩展程序集不依赖 Game.Combat 实现。
 	/// </summary>
 	public interface IBattleExtension
 	{
 		/// <summary>对应旧回调 BATTLE_BeforeRoleAction：角色开始行动前调用。</summary>
-		void BeforeRoleAction(BattleField battlefield, BattleSprite sprite);
+		void BeforeRoleAction(IBattleField battlefield, IBattleSprite sprite);
 
 		/// <summary>对应旧回调 BATTLE_BeforeSkillAnimation：命中判定后、播放技能动画前调用。</summary>
-		void BeforeSkillAnimation(BattleField battlefield, BattleSprite sprite, SkillBox skill, int hitNumber);
+		void BeforeSkillAnimation(IBattleField battlefield, IBattleSprite sprite, SkillBox skill, int hitNumber);
 
 		/// <summary>对应旧回调 BATTLE_AfterSkillAnimation：技能攻击动画播放完毕后调用。</summary>
-		void AfterSkillAnimation(BattleField battlefield, BattleSprite sprite, SkillBox skill, int hitNumber);
+		void AfterSkillAnimation(IBattleField battlefield, IBattleSprite sprite, SkillBox skill, int hitNumber);
 
 		/// <summary>对应旧回调 BATTLE_Die：角色濒死时调用；返回 true 表示免死，跳过后续死亡逻辑。</summary>
-		bool PreventDeath(BattleField battlefield, BattleSprite sprite, AttackResult result);
+		bool PreventDeath(IBattleField battlefield, IBattleSprite sprite, AttackResult result);
 
 		/// <summary>对应旧回调 BATTLE_Rest：角色休息时调用，返回修正后的恢复量。</summary>
-		BattleRestResult OnRest(BattleField battlefield, BattleSprite sprite, int hpRecover, int mpRecover);
+		BattleRestResult OnRest(IBattleField battlefield, IBattleSprite sprite, int hpRecover, int mpRecover);
 	}
 
 	/// <summary>
@@ -49,23 +50,23 @@ namespace Game.Mod.Abstraction
 	public interface IAttackExtension
 	{
 		/// <summary>对应旧回调 AttackLogic_extendSpecialSkill：特殊技能结算，返回结算后的 result。</summary>
-		AttackResult ExtendSpecialSkill(AttackResult result, SkillBox skill, BattleSprite sourceSprite, BattleSprite targetSprite, BattleField battlefield);
+		AttackResult ExtendSpecialSkill(AttackResult result, SkillBox skill, IBattleSprite sourceSprite, IBattleSprite targetSprite, IBattleField battlefield);
 
 		/// <summary>对应旧回调 AttackLogic_extendTalents：参与 AI 预估的天赋加成（只改 result）。</summary>
-		void ExtendTalents(BattleSprite sourceSprite, BattleSprite targetSprite, SkillBox skill, BattleField battlefield, AttackResult result);
+		void ExtendTalents(IBattleSprite sourceSprite, IBattleSprite targetSprite, SkillBox skill, IBattleField battlefield, AttackResult result);
 
 		/// <summary>对应旧回调 AttackLogic_extendTalents2：立即结算的天赋效果。</summary>
-		void ExtendTalents2(BattleSprite sourceSprite, BattleSprite targetSprite, SkillBox skill, BattleField battlefield, AttackResult result);
+		void ExtendTalents2(IBattleSprite sourceSprite, IBattleSprite targetSprite, SkillBox skill, IBattleField battlefield, AttackResult result);
 
 		/// <summary>对应旧回调 AttackLogic_extendTalents3：参与公式计算的天赋修正（改 formula）。</summary>
-		void ExtendTalents3(BattleSprite sourceSprite, BattleSprite targetSprite, SkillBox skill, BattleField battlefield, AttackResult result, AttackFormula formula);
+		void ExtendTalents3(IBattleSprite sourceSprite, IBattleSprite targetSprite, SkillBox skill, IBattleField battlefield, AttackResult result, AttackFormula formula);
 	}
 
 	/// <summary>BUFF 每回合效果扩展。对应旧脚本 buff.lua 的 BUFF_OnRoundBuff。</summary>
 	public interface IBuffExtension
 	{
-		/// <summary>对应旧回调 BUFF_OnRoundBuff：未内置处理的 BUFF 每回合执行。</summary>
-		void OnRoundBuff(BuffInstance buff, RoundBuffResult result);
+		/// <summary>对应旧回调 BUFF_OnRoundBuff：未内置处理的 BUFF 每回合执行。result 为当前结算容器（运行时为 RoundBuffResult）。</summary>
+		void OnRoundBuff(IBuffInstance buff, object result);
 	}
 
 	/// <summary>技能范围扩展。对应旧脚本 skill.lua 的 SKILL_getSize / SKILL_getCastSize。</summary>
@@ -82,7 +83,7 @@ namespace Game.Mod.Abstraction
 	public interface IAIExtension
 	{
 		/// <summary>对应旧回调 AI_GetAIResult：返回新的 AI 决策；返回 null 表示使用内置 AI。</summary>
-		AIResult GetAIResult(BattleAI battleAI, AIResult result);
+		AIResult GetAIResult(IBattleAI battleAI, AIResult result);
 	}
 
 	/// <summary>
@@ -95,7 +96,7 @@ namespace Game.Mod.Abstraction
 		void OnTryUse(Role sourceRole, Role targetRole, Trigger itemTrigger, ItemResult itemResult);
 
 		/// <summary>对应旧回调 ITEM_OnItemResultRun：战斗中使用物品后的结算。</summary>
-		void OnItemResultRun(ItemResult result, BattleSprite targetSprite, BattleField battleField);
+		void OnItemResultRun(ItemResult result, IBattleSprite targetSprite, IBattleField battleField);
 
 		/// <summary>对应旧回调 ITEM_OnUseUpgradeItem：使用永久提升类物品后的结算。</summary>
 		void OnUseUpgradeItem(ItemResult result, Role role);
@@ -103,6 +104,7 @@ namespace Game.Mod.Abstraction
 
 	/// <summary>
 	/// 引擎/剧情/条件/成就面板的扩展点。对应旧脚本 GameEngine.lua、triggerlogic.lua 与 main.lua 初始化回调。
+	/// 宿主对象（GameEngine/MapUI/面板）按 object/IStorySceneHost 传入，xLua 按运行时真实类型推送。
 	/// </summary>
 	public interface IStoryExtension
 	{
@@ -110,13 +112,13 @@ namespace Game.Mod.Abstraction
 		void OnResourcesInitialized();
 
 		/// <summary>对应旧回调 GameEngine_extendConsole：控制台扩展指令；返回 true 表示已消费。</summary>
-		bool HandleConsole(GameEngine gameEngine, string type, string value);
+		bool HandleConsole(object gameEngine, string type, string value);
 
 		/// <summary>对应旧回调 GameEngine_extendStoryAction：未内置处理的剧情动作；返回 true 表示已消费。</summary>
-		bool HandleStoryAction(MapUI mapUI, StoryAction action, string[] paras, CommonSettings.VoidCallBack callback);
+		bool HandleStoryAction(IStorySceneHost mapUI, StoryAction action, string[] paras, CommonSettings.VoidCallBack callback);
 
 		/// <summary>对应旧回调 GameEngine_jianghuContent：江湖历练面板文本。</summary>
-		string GetJianghuContent(AchievementPanelUI panel);
+		string GetJianghuContent(object panel);
 
 		/// <summary>对应旧回调 TriggerLogic_getExtensionConditions：扩展剧情条件名列表。</summary>
 		string[] GetExtensionConditions();

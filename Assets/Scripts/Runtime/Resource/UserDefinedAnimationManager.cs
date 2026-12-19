@@ -1,10 +1,9 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
 using Game.Core;
-using Game.Mod;
 
 namespace Game.Assets
 {
@@ -46,7 +45,7 @@ namespace Game.Assets
 			}
 			_callback = callback;
 			_spriteFiles.Clear();
-			Tools.getFileContentFromUrl(_parent, ModManager.ModBaseUrl + "Animations/animations.xml", delegate(string content)
+			Tools.getFileContentFromUrl(_parent, ResourcePaths.ModBaseUrl + "Animations/animations.xml", delegate(string content)
 			{
 				UserDefinedAnimationsData userDefinedAnimationsData = Tools.DeserializeXML<UserDefinedAnimationsData>(content);
 				if (userDefinedAnimationsData != null)
@@ -128,7 +127,7 @@ namespace Game.Assets
 			UserDefinedFrame sp = _spriteFiles[_loadIndex];
 			ResourceManager.progress = _loadIndex / _spriteFiles.Count;
 			ResourceManager.detail = "正在载入MOD定义动画文件..." + sp.file;
-			_parent.StartCoroutine(Tools.DownloadImage(ModManager.ModBaseUrl + "Animations/" + sp.file, delegate(object sprite)
+			_parent.StartCoroutine(Tools.DownloadImage(ResourcePaths.ModBaseUrl + "Animations/" + sp.file, delegate(object sprite)
 			{
 				sp.sprite = sprite as Sprite;
 				_loadIndex++;

@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using Game.Core;
 using Game.Mod.Abstraction;
 
 namespace Game.Combat
 {
-	public class BuffInstance
+	public class BuffInstance : IBuffInstance
 	{
 		public BattleSprite Owner;
 
@@ -15,6 +15,14 @@ namespace Game.Combat
 		public int LeftRound;
 
 		public int TimeStamp;
+
+		IBattleSprite IBuffInstance.Owner
+		{
+			get
+			{
+				return Owner;
+			}
+		}
 
 		public string Name
 		{

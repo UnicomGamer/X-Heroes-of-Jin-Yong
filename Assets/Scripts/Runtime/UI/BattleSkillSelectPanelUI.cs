@@ -1,8 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using Game.Combat;
 
-public class BattleSkillSelectPanelUI : MonoBehaviour
+public class BattleSkillSelectPanelUI : MonoBehaviour, IBattleSkillSelectPanel
 {
 	public GameObject ParentBattleField;
 

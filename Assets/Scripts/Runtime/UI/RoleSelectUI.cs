@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Game.Core;
 using Game.Combat;
@@ -25,7 +25,7 @@ public class RoleSelectUI : MonoBehaviour
 	private void Start()
 	{
 		Init();
-		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+		IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 		Battle battle = ResourceManager.Get<Battle>(gameEngine.CurrentSceneValue);
 		if (battle == null)
 		{

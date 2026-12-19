@@ -1,0 +1,13 @@
+{
+  "name": "Game.Combat",
+  "rootNamespace": "Game",
+  "references": [
+    "Game.Runtime",
+    "Game.Data",
+    "Game.Resource",
+    "Game.Mod.Abstraction",
+    "UnityEngine.UI",
+    "Game.Tweening"
+  ],
+  "allowUnsafeCode": true
+}

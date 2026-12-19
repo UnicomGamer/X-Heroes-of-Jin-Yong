@@ -16,9 +16,9 @@
 
 ## 2. 自动化测试
 
-`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → 基线 **26 个用例全部 Passed**，0 失败 0 报错（R2 新增 `ExtensionRegistryTests` 4 个、R3 新增 `RuntimeDecouplingTests` 4 个、R4 新增 `GameConfigTests` 2 个与 `RollRoleServiceTests` 12 个，当前共 **48 个用例全部 Passed**）。
+`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → 基线 **26 个用例全部 Passed**，0 失败 0 报错（R2 新增 `ExtensionRegistryTests` 4 个、R3 新增 `RuntimeDecouplingTests` 4 个、R4 新增 `GameConfigTests` 2 个与 `RollRoleServiceTests` 12 个，R5 新增 `BattleSimulationTests` 8 个、`StoryFlowTests` 5 个、`AssemblyLayeringTests` 2 个，当前共 **63 个用例全部 Passed**）。
 
-覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（旧 Lua 创角难度分支参考路径）、`RollRoleServiceTests`（C# 创角 7 个难度分支、题目/头像/奖励队友数据、全部选项与难度矩阵的 Lua-vs-C# 差分相等、周目/试炼奖励、随机修正总和）、`GameConfigTests`（50 个配置默认值与内置 `main.lua` 逐键相等、`MOD_MODE` 覆盖）、`ResourceCatalogTests`（内置资源目录），以及 R2/R3 的 `ExtensionRegistryTests`（扩展接口注册表/默认实现/Lua 适配器）、`RuntimeDecouplingTests`（运行时封装层边界与物品数据容器）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
+覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（旧 Lua 创角难度分支参考路径）、`RollRoleServiceTests`（C# 创角 7 个难度分支、题目/头像/奖励队友数据、全部选项与难度矩阵的 Lua-vs-C# 差分相等、周目/试炼奖励、随机修正总和）、`GameConfigTests`（50 个配置默认值与内置 `main.lua` 逐键相等、`MOD_MODE` 覆盖）、`ResourceCatalogTests`（内置资源目录），R2/R3 的 `ExtensionRegistryTests`（扩展接口注册表/默认实现/Lua 适配器）、`RuntimeDecouplingTests`（运行时封装层边界与物品数据容器），以及 R5 的 `BattleSimulationTests`（攻击核心 golden 数值、团队缩放/珍珑/调和/减伤，锁 D-002）、`StoryFlowTests`（剧情游标推进、跳对白仅跳过连续 DIALOG、结果条件匹配）、`AssemblyLayeringTests`（11 个代表类型所属程序集与禁止的反向依赖）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
 
 ## 3. 新建角色流程（端到端实测）
 
@@ -35,6 +35,8 @@
 | 确认进入 | `okButton_Click()` → 切到 `Map` 场景 |
 
 **R4 回归（2026-12-19）**：以上流程在非 `MOD_MODE` 下改走 C# `RollRoleService`（`RollRoleUI.Show → ShowQuestion → ShowInputName → ShowHeadSelect → Reset → JumpSelectCallback`），实测 `Map` 队伍 1 人、金币 6100、位置 `新手村_出生`；随后设置 `CurrentSceneValue="测试战斗"` 进入 `BattleSelectRole`/`Battle`，开启自动战斗后 `Status` 由 `Acting` 推进至 `Win`（存活 5/5），控制台无新增 error。回归未写入真实存档，Play Mode 写入的 `gamedata/moddata.xml` 已还原。
+
+**R5 回归（2026-12-19）**：11 程序集拆分后按同一路径复测：`MainMenu.OnNewGame()` → `RollRole`（q0–q9 题目按钮依次点击、姓名默认「小虾米」确认、头像确认、欢迎继续、角色确认按钮）→ `Map`，实测队伍 1 人、金币 6100、物品 6、`Round=1`、`mapUI != null`；随后 `SwitchGameScene("battle", "")` 并把 `CurrentSceneValue` 设为「测试战斗」，场景进入 `Battle`（无待选槽位自动确认），调用 `BattleField.OnAuttoBattleSet(true)` 后 `Status` 由 `Acting`/`AI` 推进至 `Win`（存活 5/5，敌方 0），控制台无新增 error。Play Mode 写入的 `gamedata/moddata.xml` 已还原，未触碰 `gamedata/saves/`。
 
 ## 4. 大地图与数据完整性
 
@@ -63,9 +65,9 @@
 `NullReferenceException`，堆栈指向 [RoleSelectUI.cs:30](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L30)。
 
 **根因链：**
-1. [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L210) 的 `case "battle"` 只做了 `battleType = BattleType.Common` 和回调绑定，**没有设置 `CurrentSceneValue`**（对比下面的 `tower`/`huashan`/`trial` 三个分支都显式 `CurrentSceneValue = battle.Key`）。
+1. [GameEngine.cs](../Assets/Scripts/Runtime/Bootstrap/GameEngine.cs#L218) 的 `case "battle"` 只做了 `battleType = BattleType.Common` 和回调绑定，**没有设置 `CurrentSceneValue`**（对比下面的 `tower`/`huashan`/`trial` 三个分支都显式 `CurrentSceneValue = battle.Key`）。
 2. [RoleSelectUI.Start](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L25) 用 `ResourceManager.Get<Battle>(gameEngine.CurrentSceneValue)` 取战斗，`CurrentSceneValue` 为空时返回 null。
-3. 第 30 行 `Load(battle.Key, ...)` 对 null 的 `battle` 取 `.Key` → NRE。
+3. 原第 30 行 `Load(battle.Key, ...)` 对 null 的 `battle` 取 `.Key` → NRE（R1 已改为 null 防护并输出明确 error）。
 
 **影响：** 所有通过 `case "battle"` 普通分支触发的战斗（剧情战斗的正常入口）都会在进选人时崩溃。这不是「剧情能玩」的障碍，而是「普通战斗进不去」。`tower`/`huashan`/`trial` 因为设了 key 没受此影响。
 

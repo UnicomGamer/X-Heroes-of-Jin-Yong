@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Game.Core;
@@ -6,6 +6,7 @@ using Game.Items;
 using Game.Quest;
 using Game.Roles;
 using Game.Mod.Abstraction;
+using Game.Data;
 
 namespace Game.Combat
 {
@@ -1392,28 +1393,13 @@ namespace Game.Combat
 				}
 				return ExtensionRegistry.Attack.ExtendSpecialSkill(attackResult, skill, sourceSprite, targetSprite, bf);
 			}
-			int num5 = 0;
-			switch (skill.Type)
+			string skillAttributeName = BattleSimulation.SkillTypeAttributeName(skill.Type);
+			if (skillAttributeName == null)
 			{
-			case 0:
-				num5 = role.AttributesFinal["quanzhang"];
-				break;
-			case 1:
-				num5 = role.AttributesFinal["jianfa"];
-				break;
-			case 2:
-				num5 = role.AttributesFinal["daofa"];
-				break;
-			case 3:
-				num5 = role.AttributesFinal["qimen"];
-				break;
-			case 4:
-				num5 = role.AttributesFinal["gengu"];
-				break;
-			default:
 				Debug.LogError("error, skillType = " + skill.Type);
 				return null;
 			}
+			int num5 = role.AttributesFinal[skillAttributeName];
 			if (role.HasTalent("浪子剑客") && skill.Type == 1)
 			{
 				attackResult.AddCastInfo(sourceSprite, new string[2] { "无招胜有招!", "剑随心动" }, 0.1f);
@@ -1424,28 +1410,30 @@ namespace Game.Combat
 			}
 			InternalSkillInstance equippedInternalSkill = role.GetEquippedInternalSkill();
 			InternalSkillInstance equippedInternalSkill2 = role2.GetEquippedInternalSkill();
-			double num6 = (skill.Tiaohe ? ((float)Math.Max(equippedInternalSkill.Yin, equippedInternalSkill.Yang) / 100f) : ((skill.Suit > 0f) ? (skill.Suit * (float)equippedInternalSkill.Yang / 100f) : ((!(0f + skill.Suit < 0f)) ? 0f : ((0f - skill.Suit) * (float)equippedInternalSkill.Yin / 100f))));
-			double num7 = 1.0;
-			double num8 = 1.0;
-			if (RuntimeData.Instance.gameEngine.battleType != BattleType.Zhenlongqiju)
-			{
-				num7 += CommonSettings.ZHOUMU_ATTACK_ADD * (double)(RuntimeData.Instance.Round - 1);
-				num8 += CommonSettings.ZHOUMU_DEFENCE_ADD * (double)(RuntimeData.Instance.Round - 1);
-			}
-			double num9 = (double)skill.Power * (2.0 + (double)num5 / 200.0) * 2.5 * (4.0 + (double)role.AttributesFinal["bili"] / 120.0) * (1.0 + num6);
-			double num10 = (double)skill.Power * (2.0 + (double)num5 / 200.0) * 2.5 * (4.0 + (double)role.AttributesFinal["bili"] / 120.0) * (1.0 + num6) * (double)(1f + equippedInternalSkill.Attack);
-			double num11 = (double)role.AttributesFinal["fuyuan"] / 50.0 / 20.0 * (double)(1f + equippedInternalSkill.Critical) * (1.0 + num6);
-			num11 += (double)role.CriticalProbabilityAdd();
-			double num12 = 150.0 + (10.0 + (double)role2.AttributesFinal["dingli"] / 40.0 + (double)role2.AttributesFinal["gengu"] / 70.0) * 8.0 * (double)(1f + equippedInternalSkill2.Defence);
-			if (sourceSprite.Team == 2)
-			{
-				num9 *= num7;
-				num10 *= num7;
-			}
-			if (targetSprite.Team == 2)
-			{
-				num12 *= num8;
-			}
+			BattleSimulation.AttackCoreInput coreInput;
+			coreInput.SkillPower = skill.Power;
+			coreInput.SkillTiaohe = skill.Tiaohe;
+			coreInput.SkillSuit = skill.Suit;
+			coreInput.SourceSkillAttribute = num5;
+			coreInput.SourceBili = role.AttributesFinal["bili"];
+			coreInput.SourceFuyuan = role.AttributesFinal["fuyuan"];
+			coreInput.SourceCriticalProbabilityAdd = role.CriticalProbabilityAdd();
+			coreInput.SourceInternalYin = equippedInternalSkill.Yin;
+			coreInput.SourceInternalYang = equippedInternalSkill.Yang;
+			coreInput.SourceInternalAttack = equippedInternalSkill.Attack;
+			coreInput.SourceInternalCritical = equippedInternalSkill.Critical;
+			coreInput.TargetDingli = role2.AttributesFinal["dingli"];
+			coreInput.TargetGengu = role2.AttributesFinal["gengu"];
+			coreInput.TargetInternalDefence = equippedInternalSkill2.Defence;
+			coreInput.SourceTeam = sourceSprite.Team;
+			coreInput.TargetTeam = targetSprite.Team;
+			coreInput.Round = DataHooks.Round;
+			coreInput.IsZhenlongqijuBattle = DataHooks.BattleType == BattleType.Zhenlongqiju;
+			BattleSimulation.AttackCoreResult coreResult = BattleSimulation.ComputeAttackCore(coreInput);
+			double num9 = coreResult.MinAttack;
+			double num10 = coreResult.MaxAttack;
+			double num11 = coreResult.CriticalRate;
+			double num12 = coreResult.TargetDefence;
 			if (role.HasTalent("异世人"))
 			{
 				double num13 = 0.2;
@@ -2078,12 +2066,12 @@ namespace Game.Combat
 				num9 *= Math.Pow(1.15, buff13.Level);
 				num10 *= Math.Pow(1.15, buff13.Level);
 			}
-			if (RuntimeData.Instance.GameMode == "normal" && sourceSprite.Team == 1)
+			if (DataHooks.GameMode == "normal" && sourceSprite.Team == 1)
 			{
 				num9 *= 2.0;
 				num10 *= 2.0;
 			}
-			if (RuntimeData.Instance.GameMode == "normal" && sourceSprite.Team != 1)
+			if (DataHooks.GameMode == "normal" && sourceSprite.Team != 1)
 			{
 				num9 *= 0.5;
 				num10 *= 0.5;
@@ -2093,7 +2081,7 @@ namespace Game.Combat
 			{
 				num12 += (double)((buff14.Level + 1) * 20);
 			}
-			double num29 = defenceDescAttack(num12);
+			double num29 = BattleSimulation.DamageReduction(num12);
 			bool flag2 = Tools.ProbabilityTest(num11);
 			if (sourceSprite.GetBuff("魔神降临") != null)
 			{
@@ -2209,7 +2197,7 @@ namespace Game.Combat
 
 		public static double defenceDescAttack(double defence)
 		{
-			return 0.9 - Math.Pow(0.9, 0.02 * (defence + 50.0));
+			return Game.Roles.Role.DefenceDescAttack(defence);
 		}
 	}
 }

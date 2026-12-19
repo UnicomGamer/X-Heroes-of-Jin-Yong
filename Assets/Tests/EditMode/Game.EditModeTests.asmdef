@@ -1,7 +1,17 @@
-{
+﻿{
   "name": "Game.EditModeTests",
   "references": [
     "Game.Runtime",
+    "Game.Data",
+    "Game.Mod.Abstraction",
+    "Game.Save",
+    "Game.Resource",
+    "Game.Combat",
+    "Game.Gameplay",
+    "Game.Story",
+    "Game.Mod.Loader",
+    "Game.Bootstrap",
+    "Game.UI",
     "Game.Tweening",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner",

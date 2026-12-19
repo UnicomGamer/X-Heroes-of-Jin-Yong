@@ -1,0 +1,19 @@
+{
+  "name": "Game.UI",
+  "rootNamespace": "Game",
+  "references": [
+    "Game.Runtime",
+    "Game.Data",
+    "Game.Save",
+    "Game.Resource",
+    "Game.Combat",
+    "Game.Gameplay",
+    "Game.Story",
+    "Game.Mod.Abstraction",
+    "Game.Mod.Loader",
+    "UnityEngine.UI",
+    "Game.Tweening",
+    "Unity.InputSystem"
+  ],
+  "allowUnsafeCode": true
+}

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -16,8 +16,9 @@ using Game.Mod;
 using Game.Mod.Abstraction;
 using Game.Assets;
 using Game.Save;
+using Game.Data;
 
-public class MapUI : MonoBehaviour
+public class MapUI : MonoBehaviour, IMapScene
 {
 	private static Sprite prevSprite;
 
@@ -91,13 +92,7 @@ public class MapUI : MonoBehaviour
 
 	public GameObject DailyAwardObj;
 
-	private Story _story;
-
-	private int storyActionIndex;
-
-	private string _storyResult = "0";
-
-	private bool jumpDialogFlag;
+	private readonly StoryFlow _storyFlow = new StoryFlow();
 
 	private Map _map;
 
@@ -122,6 +117,22 @@ public class MapUI : MonoBehaviour
 		get
 		{
 			return ItemPanel.GetComponent<ItemMenu>();
+		}
+	}
+
+	IItemMenu IMapScene.itemMenu
+	{
+		get
+		{
+			return itemMenu;
+		}
+	}
+
+	public IItemSkillDetailPanel itemDetailPanel
+	{
+		get
+		{
+			return ComponentInterfaces.Get<IItemSkillDetailPanel>(ItemDetailPanelObj);
 		}
 	}
 
@@ -175,7 +186,7 @@ public class MapUI : MonoBehaviour
 	public void LoadMap(string mapName)
 	{
 		RoleStatePanelObj.GetComponent<RoleStatePanelUI>().Refresh();
-		GlobalTrigger currentTrigger = GlobalTrigger.GetCurrentTrigger();
+		GlobalTrigger currentTrigger = TriggerLogic.GetCurrentTrigger();
 		if (currentTrigger != null)
 		{
 			LoadStory(currentTrigger.story);
@@ -210,9 +221,7 @@ public class MapUI : MonoBehaviour
 
 	public void LoadStory(Story story, CommonSettings.VoidCallBack callback = null)
 	{
-		_story = story;
-		storyActionIndex = 0;
-		_storyResult = "0";
+		_storyFlow.Start(story);
 		SuggestPanelObj.SetActive(false);
 		if ((BackgroundImage != null || BackgroundImage.GetComponent<Image>().sprite == null) && prevSprite != null)
 		{
@@ -273,14 +282,13 @@ public class MapUI : MonoBehaviour
 
 	public void ExecuteNextStoryAction(CommonSettings.VoidCallBack callback = null)
 	{
-		if (_story == null || _story.Actions == null)
+		if (!_storyFlow.HasStory)
 		{
 			return;
 		}
-		storyActionIndex++;
-		if (storyActionIndex > _story.Actions.Count)
+		StoryAction action;
+		if (!_storyFlow.TryAdvance(out action))
 		{
-			jumpDialogFlag = false;
 			if (callback == null)
 			{
 				StoryFinished();
@@ -292,27 +300,24 @@ public class MapUI : MonoBehaviour
 		}
 		else
 		{
-			ExecuteAction(_story.Actions[storyActionIndex - 1], callback);
+			ExecuteAction(action, callback);
 		}
 	}
 
 	public void JumpDialogs(CommonSettings.VoidCallBack callback = null)
 	{
-		jumpDialogFlag = true;
+		_storyFlow.RequestJumpDialogs();
 		ExecuteNextStoryAction(callback);
 	}
 
 	private void ExecuteAction(StoryAction action, CommonSettings.VoidCallBack callback = null)
 	{
 		string[] array = ((!action.value.Contains("#")) ? new string[1] { action.value } : action.value.Split('#'));
-		if (action.type != "DIALOG")
-		{
-			jumpDialogFlag = false;
-		}
+		bool skipDialog = _storyFlow.BeginAction(action.type);
 		switch (action.type)
 		{
 		case "DIALOG":
-			if (jumpDialogFlag)
+			if (skipDialog)
 			{
 				ExecuteNextStoryAction(callback);
 			}
@@ -332,7 +337,7 @@ public class MapUI : MonoBehaviour
 		}
 		case "SHOP":
 			RuntimeData.Instance.gameEngine.SwitchGameScene("shop", array[0]);
-			RuntimeData.Instance.StoryFinish(_story.Name, "0");
+			RuntimeData.Instance.StoryFinish(_storyFlow.Story.Name, "0");
 			break;
 		case "SHAKE":
 			Camera.main.transform.DOShakePosition(0.5f, 10f);
@@ -363,7 +368,7 @@ public class MapUI : MonoBehaviour
 				{
 					SelectPanel.SetActive(false);
 					selectMenu.Hide();
-					_storyResult = index.ToString();
+					_storyFlow.Result = index.ToString();
 					ExecuteNextStoryAction(callback);
 				});
 				selectMenu.AddItem(gameObject);
@@ -398,7 +403,7 @@ public class MapUI : MonoBehaviour
 			{
 				if (callback == null)
 				{
-					_storyResult = rst;
+					_storyFlow.Result = rst;
 					StoryFinished();
 				}
 				else
@@ -1448,7 +1453,7 @@ public class MapUI : MonoBehaviour
 		{
 			string text = array[0];
 			int level = int.Parse(array[1]);
-			string text2 = _story.Name;
+			string text2 = _storyFlow.Story.Name;
 			int num2 = ModData.AddSkillMaxLevel(text, level, text2 + "_" + text);
 			if (num2 == -1)
 			{
@@ -1490,33 +1495,14 @@ public class MapUI : MonoBehaviour
 
 	private void StoryFinished()
 	{
-		RuntimeData.Instance.StoryFinish(_story.Name, _storyResult);
-		foreach (StoryResult result in _story.Results)
+		RuntimeData.Instance.StoryFinish(_storyFlow.Story.Name, _storyFlow.Result);
+		StoryResult result = _storyFlow.FindMatchingResult();
+		if (result != null)
 		{
-			if (result.ret == null)
-			{
-				result.ret = "0";
-			}
-			if (!result.ret.Equals(_storyResult))
-			{
-				continue;
-			}
-			bool flag = true;
-			foreach (Condition condition in result.Conditions)
-			{
-				if (!condition.IsTrue)
-				{
-					flag = false;
-					break;
-				}
-			}
-			if (flag)
-			{
-				RuntimeData.Instance.gameEngine.SwitchGameScene(result.type, result.value);
-				return;
-			}
+			RuntimeData.Instance.gameEngine.SwitchGameScene(result.type, result.value);
+			return;
 		}
-		if (_storyResult == "lose")
+		if (_storyFlow.Result == "lose")
 		{
 			SceneManager.LoadScene("GameOver");
 		}
@@ -1703,7 +1689,8 @@ public class MapUI : MonoBehaviour
 		}
 		Init();
 		RuntimeData.Instance.mapUI = this;
-		GameEngine gameEngine = RuntimeData.Instance.gameEngine;
+		DataHooks.MapScaleChanged += OnMapScaleChanged;
+		IGameSession gameEngine = RuntimeData.Instance.gameEngine;
 		if (gameEngine.CurrentSceneType == "map")
 		{
 			LoadMap(gameEngine.CurrentSceneValue);
@@ -1716,6 +1703,11 @@ public class MapUI : MonoBehaviour
 		{
 			LoadStory(gameEngine.RuntimeStory, gameEngine.RuntimeCallback);
 		}
+	}
+
+	private void OnDestroy()
+	{
+		DataHooks.MapScaleChanged -= OnMapScaleChanged;
 	}
 
 	private void Init()

@@ -1,0 +1,12 @@
+{
+  "name": "Game.Gameplay",
+  "rootNamespace": "Game",
+  "references": [
+    "Game.Runtime",
+    "Game.Data",
+    "Game.Save",
+    "Game.Resource",
+    "Game.Mod.Abstraction"
+  ],
+  "allowUnsafeCode": true
+}

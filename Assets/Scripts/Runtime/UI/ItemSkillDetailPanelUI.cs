@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using Game.Combat;
 using Game.Core;
 using Game.Items;
 using Game.Assets;
 
-public class ItemSkillDetailPanelUI : MonoBehaviour
+public class ItemSkillDetailPanelUI : MonoBehaviour, IItemSkillDetailPanel
 {
 	private CommonSettings.VoidCallBack _confirmCallback;
 
@@ -117,6 +117,11 @@ public class ItemSkillDetailPanelUI : MonoBehaviour
 			break;
 		}
 		contentText.text = item.DescriptionInRichtextBlackEnd;
+	}
+
+	public void Hide()
+	{
+		base.gameObject.SetActive(false);
 	}
 
 	public void OnConfirmButtonClicked()

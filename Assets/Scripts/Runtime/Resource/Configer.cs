@@ -1,5 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Game.Core;
+using Game.Data;
 
 namespace Game.Assets
 {
@@ -38,7 +39,7 @@ namespace Game.Assets
 		{
 			get
 			{
-				if (RuntimeData.Instance.AutoSaveOnly)
+				if (DataHooks.AutoSaveOnly)
 				{
 					return true;
 				}
@@ -105,10 +106,7 @@ namespace Game.Assets
 			set
 			{
 				_isBigMapFullScreen = value;
-				if (RuntimeData.Instance.mapUI != null)
-				{
-					RuntimeData.Instance.mapUI.OnMapScaleChanged();
-				}
+				DataHooks.MapScaleChanged?.Invoke();
 				UpdateKey("config.bigmap_fullscreen", value);
 			}
 		}

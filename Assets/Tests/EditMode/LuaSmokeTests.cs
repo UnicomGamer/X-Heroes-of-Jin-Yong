@@ -1,4 +1,4 @@
-using Game.Core;
+﻿using Game.Core;
 using Game.Core.Scripting;
 using Game.Save;
 using NUnit.Framework;
@@ -11,7 +11,7 @@ namespace Game.Tests
         [Test]
         public void LuaCanResolveGameAndTweeningAssemblies()
         {
-            Assert.That(typeof(LuaManager).Assembly.GetName().Name, Is.EqualTo("Game.Runtime"));
+            Assert.That(typeof(LuaManager).Assembly.GetName().Name, Is.EqualTo("Game.Data"));
             Assert.That(typeof(DG.Tweening.DOTweenModuleUI).Assembly.GetName().Name, Is.EqualTo("Game.Tweening"));
             using (var lua = new LuaEnv())
             {

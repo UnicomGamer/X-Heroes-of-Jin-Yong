@@ -1,12 +1,13 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Game.Maps;
 using Game.Core;
 using Game.Mod.Abstraction;
+using Game.Data;
 
 namespace Game.Combat
 {
-	public class BattleAI
+	public class BattleAI : IBattleAI
 	{
 		private BattleField Field;
 
@@ -288,7 +289,7 @@ namespace Game.Combat
 								{
 									num5 += (double)attackResult.Hp;
 								}
-								else if (sprite.Team == Field.currentSprite.Team && RuntimeData.Instance.FriendlyFire)
+								else if (sprite.Team == Field.currentSprite.Team && DataHooks.FriendlyFire)
 								{
 									num5 -= (double)(attackResult.Hp / 2);
 								}

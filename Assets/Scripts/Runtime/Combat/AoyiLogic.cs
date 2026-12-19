@@ -1,7 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Game.Core;
 using Game.Quest;
 using Game.Assets;
+using Game.Data;
 
 namespace Game.Combat
 {
@@ -9,7 +10,7 @@ namespace Game.Combat
 	{
 		public static Aoyi ChangeToAoyi(BattleSprite sprite, SkillBox currentSkill)
 		{
-			IEnumerable<Aoyi> all = ResourceManager.GetAll<Aoyi>();
+			IEnumerable<Aoyi> all = DataRegistry.GetAll<Aoyi>();
 			Aoyi result = null;
 			foreach (Aoyi item in all)
 			{

@@ -1,11 +1,11 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Game.Combat;
 using Game.Assets;
 
-public class BattleSkillSelectItemUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler
+public class BattleSkillSelectItemUI : MonoBehaviour, IBattleSkillSelectItem, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler
 {
 	public SkillBox Skill;
 
@@ -23,7 +23,7 @@ public class BattleSkillSelectItemUI : MonoBehaviour, IPointerEnterHandler, IEve
 		}
 	}
 
-	public void Bind(SkillBox skill, BattleSprite currentSprite)
+	public void Bind(SkillBox skill, IBattleSprite currentSprite)
 	{
 		Skill = skill;
 		base.transform.Find("IconImage").GetComponent<Image>().sprite = Resource.GetIcon(skill.Icon);

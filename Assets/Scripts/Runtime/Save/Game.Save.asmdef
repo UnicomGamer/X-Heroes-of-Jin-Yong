@@ -1,0 +1,9 @@
+{
+  "name": "Game.Save",
+  "rootNamespace": "Game",
+  "references": [
+    "Game.Runtime",
+    "Game.Data"
+  ],
+  "allowUnsafeCode": true
+}

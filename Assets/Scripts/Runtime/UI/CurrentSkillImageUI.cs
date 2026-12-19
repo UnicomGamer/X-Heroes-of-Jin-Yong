@@ -1,7 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Game.Combat;
+using Game.Assets;
 
 public class CurrentSkillImageUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerDownHandler
 {
@@ -10,7 +11,7 @@ public class CurrentSkillImageUI : MonoBehaviour, IPointerEnterHandler, IEventSy
 	public void Bind(SkillBox skill)
 	{
 		_currentSkill = skill;
-		GetComponent<Image>().sprite = skill.IconSprite;
+		GetComponent<Image>().sprite = Resource.GetIcon(skill.Icon);
 		if (skill.SkillType == SkillType.Unique)
 		{
 			base.transform.Find("Text").GetComponent<Text>().color = (skill as UniqueSkillInstance)._parent.Color;

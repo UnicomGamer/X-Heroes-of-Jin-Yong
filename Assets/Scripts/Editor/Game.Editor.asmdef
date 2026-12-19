@@ -1,8 +1,9 @@
-{
+﻿{
   "name": "Game.Editor",
   "rootNamespace": "Game.Editor",
   "references": [
     "Game.Runtime",
+    "Game.UI",
     "UnityEngine.UI",
     "Unity.InputSystem"
   ],

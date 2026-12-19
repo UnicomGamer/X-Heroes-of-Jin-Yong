@@ -1,8 +1,9 @@
+﻿using Game.Combat;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using Game.Core;
 
-public class ToolTipUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+public class ToolTipUI : MonoBehaviour, IToolTip, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
 	public GameObject TooltipObj;
 
