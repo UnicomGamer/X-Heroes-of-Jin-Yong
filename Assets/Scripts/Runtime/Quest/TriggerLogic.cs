@@ -4,25 +4,37 @@ using System.Globalization;
 using Game.Combat;
 using Game.Core;
 using Game.Items;
+using Game.Mod.Abstraction;
 using Game.Roles;
 
 namespace Game.Quest
 {
 	public class TriggerLogic
 	{
-		private static List<string> luaExtensionConditions;
+		private static List<string> extensionConditions;
+
+		private static int extensionConditionsRevision = -1;
+
+		private static List<string> GetExtensionConditions()
+		{
+			if (extensionConditions == null || extensionConditionsRevision != ExtensionRegistry.Revision)
+			{
+				extensionConditions = new List<string>();
+				string[] array = ExtensionRegistry.Story.GetExtensionConditions();
+				if (array != null)
+				{
+					foreach (string item in array)
+					{
+						extensionConditions.Add(item);
+					}
+				}
+				extensionConditionsRevision = ExtensionRegistry.Revision;
+			}
+			return extensionConditions;
+		}
 
 		public static bool judge(Condition condition)
 		{
-			if (luaExtensionConditions == null)
-			{
-				luaExtensionConditions = new List<string>();
-				string[] array = LuaManager.Call<string[]>("TriggerLogic_getExtensionConditions", new object[0]);
-				foreach (string item in array)
-				{
-					luaExtensionConditions.Add(item);
-				}
-			}
 			if (condition.type.StartsWith("!"))
 			{
 				Condition condition2 = new Condition();
@@ -37,9 +49,9 @@ namespace Game.Quest
 
 		public static bool judgeCondition(Condition condition)
 		{
-			if (luaExtensionConditions.Contains(condition.type))
+			if (GetExtensionConditions().Contains(condition.type))
 			{
-				return LuaManager.Call<bool>("TriggerLogic_judge", new object[1] { condition });
+				return ExtensionRegistry.Story.JudgeCondition(condition);
 			}
 			if (condition.type == "in_team" && !RuntimeData.Instance.NameInTeam(condition.value))
 			{

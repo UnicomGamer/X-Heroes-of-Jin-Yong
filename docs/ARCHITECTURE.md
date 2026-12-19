@@ -109,7 +109,7 @@ public interface IStoryExtension  { /* GameEngine_extendStoryAction / TriggerLog
 
 ## 6. 战斗与表现解耦
 
-现状 [AttackLogic](../Assets/Scripts/Runtime/Combat/AttackLogic.cs) 一边算伤害一边 [播动画](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L126)、[调天赋扩展](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1054)。目标：
+现状 [AttackLogic](../Assets/Scripts/Runtime/Combat/AttackLogic.cs) 一边算伤害一边 [播动画](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L127)、[调天赋扩展](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1055)。目标：
 
 - **纯规则层**：`BattleSimulation` 算出 `AttackResult`（伤害、命中、Buff、死亡），不碰 GameObject、不碰 Sprite、不碰 Lua。
 - **表现层**：`BattlePresentation` 读 `AttackResult` 播动画/音效/飘字。

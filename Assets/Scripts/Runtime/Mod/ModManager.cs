@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Assets;
+using Game.Mod.Abstraction;
 using Game.Save;
 
 namespace Game.Mod
@@ -32,6 +33,7 @@ namespace Game.Mod
 			GlobalData.CurrentMod = mod;
 			ModData.Load();
 			LuaManager.Init(true);
+			ExtensionRegistry.InstallForEnvironment();
 		}
 	}
 }

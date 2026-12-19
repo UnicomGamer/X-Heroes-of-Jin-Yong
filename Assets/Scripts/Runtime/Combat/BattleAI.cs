@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Game.Maps;
 using Game.Core;
+using Game.Mod.Abstraction;
 
 namespace Game.Combat
 {
@@ -178,7 +179,7 @@ namespace Game.Combat
 		public AIResult GetAIResult()
 		{
 			AIResult aIResult = new AIResult();
-			AIResult aIResult2 = LuaManager.Call<AIResult>("AI_GetAIResult", new object[2] { this, aIResult });
+			AIResult aIResult2 = ExtensionRegistry.AI.GetAIResult(this, aIResult);
 			if (aIResult2 != null)
 			{
 				return aIResult2;

@@ -61,7 +61,7 @@
 `NullReferenceException`，堆栈指向 [RoleSelectUI.cs:30](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L30)。
 
 **根因链：**
-1. [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L209) 的 `case "battle"` 只做了 `battleType = BattleType.Common` 和回调绑定，**没有设置 `CurrentSceneValue`**（对比下面的 `tower`/`huashan`/`trial` 三个分支都显式 `CurrentSceneValue = battle.Key`）。
+1. [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L210) 的 `case "battle"` 只做了 `battleType = BattleType.Common` 和回调绑定，**没有设置 `CurrentSceneValue`**（对比下面的 `tower`/`huashan`/`trial` 三个分支都显式 `CurrentSceneValue = battle.Key`）。
 2. [RoleSelectUI.Start](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L25) 用 `ResourceManager.Get<Battle>(gameEngine.CurrentSceneValue)` 取战斗，`CurrentSceneValue` 为空时返回 null。
 3. 第 30 行 `Load(battle.Key, ...)` 对 null 的 `battle` 取 `.Key` → NRE。
 

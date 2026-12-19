@@ -21,22 +21,23 @@
 在动任何运行时之前，把「看不见的账」先看清。
 
 - [x] **补配置键消费者映射**。产出 [CONFIG_MAP.md](CONFIG_MAP.md)：47 键全部有消费者、无死配置，分「CommonSettings 代理 / 场景直接 GetConfig / 模块直接 GetConfigXXX」三类读取通路，是 R4 类型化 Config 的前置。
-- [~] **战斗数值独立测试**。**结论：当前做不了脱离 Unity 的独立测试**。公式本体 [GetAttackResult](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1272) 深度耦合 `BattleSprite`/`BattleField`（MonoBehaviour 派生、`Sprite`/`Color`），虽随机源是 `System.Random`（[Tools](../Assets/Scripts/Runtime/Core/Tools.cs#L18)，非 UnityEngine.Random），但对象模型仍绑死 Unity。真正独立测试须等 R3/R5 抽出 `BattleSimulation` 后补；在此之前 D-002 回归闸门用 [ResourceCatalogTests](../Assets/Tests/EditMode/ResourceCatalogTests.cs) 这类 EditMode 内实测兜底。
+- [~] **战斗数值独立测试**。**结论：当前做不了脱离 Unity 的独立测试**。公式本体 [GetAttackResult](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1273) 深度耦合 `BattleSprite`/`BattleField`（MonoBehaviour 派生、`Sprite`/`Color`），虽随机源是 `System.Random`（[Tools](../Assets/Scripts/Runtime/Core/Tools.cs#L18)，非 UnityEngine.Random），但对象模型仍绑死 Unity。真正独立测试须等 R3/R5 抽出 `BattleSimulation` 后补；在此之前 D-002 回归闸门用 [ResourceCatalogTests](../Assets/Tests/EditMode/ResourceCatalogTests.cs) 这类 EditMode 内实测兜底。
 - [x] **查 Lua 残留**。`logic/system/common/3rd` 是彻底残留：主入口 `ROOT_getLuaFiles` 只 require 9 个 `jygame/*.lua`，这 9 个脚本无一依赖 logic 栈，LuaManager/LuaTool 也未额外加载——可安全删除（留到 R3 清理）。
 
-## R1 — 修入口缺陷 + 建护栏
+## R1 — 修入口缺陷 + 建护栏 ✅
 
-- [ ] **修 `case "battle"` 入口空引用**（[回归 §6-1](GAMEPLAY_REGRESSION.md#6-发现的问题)）：让 `case "battle"` 像 `tower`/`huashan`/`trial` 一样设置 `CurrentSceneValue`，并给 [RoleSelectUI.Start](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L25) 加 null 防护。用回归流程复跑一遍「剧情 → 普通战斗 → 选人」确认。
-- [ ] **定位主菜单背景纯黑**（回归 §6-3 + 本轮中断前定位）。根因线索：`MAINMENU_BG = 地图.桃花岛` → [GetImage](../Assets/Scripts/Runtime/Resource/Resource.cs#L91) → `AssetBundleManager.GetMap`，需确认 Editor 直读 vs AB 加载路径、AB 是否就绪。修完主菜单背景应显示。
+- [x] **修 `case "battle"` 入口空引用**（[回归 §6-1](GAMEPLAY_REGRESSION.md#6-发现的问题)）：定性更正为无人调用的死分支，正常剧情战斗走 MapUI `case "BATTLE"` 已正确设 key；实际修复为在 [RoleSelectUI.Start](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L25) 取不到 Battle 时 `LogError` 并返回。回归「剧情 → 普通战斗 → 选人」通过。
+- [x] **定位主菜单背景纯黑**：根因是 `maps` AssetBundle 只在经过 `Loading(MainMenu)` 时加载，直接打开 MainMenu 场景 Play 时 `MapAssets=null`。已在 [MainMenu.Start](../Assets/Scripts/Runtime/UI/MainMenu.cs#L96) 检测 AB 未就绪时协程补加载；实测直接 Play 后 AB 就绪、背景 sprite 加载成功。
 
-## R2 — 扩展接口收敛（最关键的架构步）
+## R2 — 扩展接口收敛（最关键的架构步） ✅
 
-盘点结论：30 个 Lua 入口里 29 个是「返回默认值待覆写」的回调。这一步把它们变成显式接口，**不切任何运行时**。
+盘点结论：30 个 C#→Lua 入口中，23 个是扩展回调（7 组接口），7 个是 `ROLLROLE_*` 真逻辑（留 R4）；`ROOT_getLuaFiles` / `ROOT_getConfigList` 属 Lua 运行时配置加载。这一步只收敛扩展回调，**不切任何运行时**。
 
-- [ ] 在 `Game.Mod.Abstraction` 定义 7 组 `IExtension` 接口（`IBattleExtension`/`IAttackExtension`/`IBuffExtension`/`ISkillExtension`/`IAIExtension`/`IItemExtension`/`IStoryExtension`），对应目标架构 §5。
-- [ ] 把 [8 个 `_extend` Lua 示例](SCRIPT_AND_MOD_INVENTORY.md#4-扩展层) 的默认值内联为**默认实现**，装进注册表。
-- [ ] C# 侧 30 处 `LuaManager.Call` 改走注册表回调（回调名→接口方法映射）。**行为等价**，跑 R0/R1 的回归。
-- [ ] 目标架构 §5 的「Lua 适配器」留一个接口实现，过渡期旧 Mod 字面量 `jygame/*.lua` 仍能跑。
+- [x] 在 `Game.Mod.Abstraction` 定义 7 组 `IExtension` 接口与注册表：[IExtensions.cs](../Assets/Scripts/Runtime/Mod/Abstraction/IExtensions.cs)、[ExtensionRegistry.cs](../Assets/Scripts/Runtime/Mod/Abstraction/ExtensionRegistry.cs)（7 个槽位 + `Register` 重载 + `Revision`）。
+- [x] 8 个 `_extend` Lua 示例的默认值内联为默认实现，放在 [Mod/Defaults/](../Assets/Scripts/Runtime/Mod/Defaults/)：`DefaultBattleExtension`/`DefaultAttackExtension`/`DefaultBuffExtension`/`DefaultSkillExtension`/`DefaultAIExtension`/`DefaultItemExtension`/`DefaultStoryExtension`（`triggerlogic.lua` + `GameEngine.lua` 归入 Story）。
+- [x] 23 处扩展调用点改走 `ExtensionRegistry.<Group>.<Method>`；`RollRoleUI` 的 7 处 `ROLLROLE_*` 仍直接调 Lua，留 R4。
+- [x] 「Lua 适配器」实现：[LuaExtensionAdapter.cs](../Assets/Scripts/Runtime/Mod/Adapters/LuaExtensionAdapter.cs) 原样转发回 7 组旧 Lua 回调。[ModManager.SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L29) 调用 `ExtensionRegistry.InstallForEnvironment()`——`MOD_MODE` 下装 Lua 适配器（旧 Mod 的 `jygame/*.lua` 仍生效），非 Mod 用 C# 默认实现。
+- [x] 回归：EditMode 30 用例全过（新增 [ExtensionRegistryTests](../Assets/Tests/EditMode/ExtensionRegistryTests.cs) 4 个）；Play Mode 走通 MainMenu→创角→Map→选人→自动战斗 Win，无新报错。默认 Lua 示例的潜在缺陷与缓存问题见问题清单 #10–#12。
 
 ## R3 — 运行时解耦
 
@@ -46,7 +47,7 @@
 
 ## R4 — 真逻辑与配置回 C#
 
-- [ ] **移植 rollrole.lua 446 行**成 `RollRoleService`，逐分支写相等断言（难度/周目/AutoSaveOnly 三处输入要对齐 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L121)）。
+- [ ] **移植 rollrole.lua 446 行**成 `RollRoleService`，逐分支写相等断言（难度/周目/AutoSaveOnly 三处输入要对齐 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L122)）。
 - [ ] **配置类型化**：`main.lua` 的 `ROOT_getConfigList` → `GameConfig`（字段 + 类型 + 默认值 + 说明），替代 `Dictionary<string,object>` 强制转型。依赖 R0 的消费者映射。
 - [ ] 保留旧 `RollRoleLuaTests` 等价断言，迁移后仍通过。
 
@@ -73,7 +74,7 @@
 | # | 发现 | 来源 | 状态 | 处理阶段 |
 | --- | --- | --- | --- | --- |
 | 1 | `case "battle"` 入口空引用，普通战斗进不去选人 | 回归 §6-1 | ✅ 已修（更正定性：`case "battle"` 是无人调用+无数据驱动的死分支，正常剧情战斗走 MapUI `case "BATTLE"` 已正确设 key；本次在 [RoleSelectUI.Start](../Assets/Scripts/Runtime/UI/RoleSelectUI.cs#L25) 加 null 防护+明确报错）| R1 |
-| 2 | 主菜单/大地图背景纯黑：`maps` AssetBundle 只在经过 `Loading(MainMenu)` 场景时加载，直接打开 MainMenu 场景 Play 时 `MapAssets=null` | 本轮反馈 + 实测坐实 | ✅ 已修（[MainMenu.Start](../Assets/Scripts/Runtime/UI/MainMenu.cs#L117) 检测 AB 未就绪时协程补加载，实测「直接 Play MainMenu」后 AB 就绪、背景 sprite 加载成功）| R1 |
+| 2 | 主菜单/大地图背景纯黑：`maps` AssetBundle 只在经过 `Loading(MainMenu)` 场景时加载，直接打开 MainMenu 场景 Play 时 `MapAssets=null` | 本轮反馈 + 实测坐实 | ✅ 已修（[MainMenu.Start](../Assets/Scripts/Runtime/UI/MainMenu.cs#L96) 检测 AB 未就绪时协程补加载，实测「直接 Play MainMenu」后 AB 就绪、背景 sprite 加载成功）| R1 |
 | 3 | `main.lua` 配置键消费者映射缺失 | 盘点 §11-1 | ✅ 已补（见 [CONFIG_MAP.md](CONFIG_MAP.md)：47 键全部有消费者，无死配置）| R0 |
 | 4 | `logic/system/common/3rd` Lua 是否仍被 require | 盘点 §11-2 | ✅ 已查（彻底残留，不被运行时的 9 个 `jygame/*.lua` 引用，可删）| R0 |
 | 5 | 多 Mod 合并规则缺失（当前单 `CurrentMod`）| 盘点 §11-4 | 待设计 | R5 后 |
@@ -81,7 +82,10 @@
 | 7 | 旧 Mod Lua 兼容边界（永久 vs 迁移期）| 目标架构 §9-2 | 待决 | R6 |
 | 8 | 配置读取机制分散 + `GetConfig<T>` 缺键静默返回默认值（吞错）| CONFIG_MAP §3 | 待改（R4 类型化时处理）| R4 |
 | 9 | `randomBattleMusics` 是唯一全小写键，风格不一致易漏 | CONFIG_MAP §3 | 待改（R4 类型化时统一）| R4 |
+| 10 | 默认 Lua 示例脚本潜在缺陷：`AddBuff(name,level,round)` 三参重载不存在（C# 方法名是 `Addbuff`）；`RuntimeData.Instance.MapUI` 大小写错误（字段是 `mapUI`）| R2 对译时发现 | ✅ 已在 C# 默认实现按意图处理（`Addbuff` / `mapUI`）；示例天赋与指令不在原版数据中，旧 Mod 走 Lua 适配器行为不变 | R2 |
+| 11 | 默认 Lua `AttackLogic_extendSpecialSkill` 的 `math.abs(a, b)` 只取首参（注释本意似为双方臂力差），原版数据无「扳手腕」 | R2 对译时发现 | 待确认（C# 默认实现按行为等价只取攻击者臂力并加注释；确认后改一处即可）| 待定 |
+| 12 | `TriggerLogic` 的扩展条件名列表首次加载后永不刷新，切换 Mod / 重载 Lua 后失效 | R2 改造时发现 | ✅ 已修（缓存随 `ExtensionRegistry.Revision` 失效）| R2 |
 
 ## 下一步
 
-从 **R0** 开始——纯静态，不碰运行时：先补配置键消费者映射，再立战斗数值测试。R0 完成后进 R1 修两个已记录的问题（入口空引用 + 主菜单/大地图背景黑屏）。
+R0–R2 已完成。下一步从 **R3（运行时解耦）** 开始：拆 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs) 的「运行时封装 / 业务入口」，把 5 个 `using XLua` 收敛到运行时封装层，摸清 xLua asmref 边界。

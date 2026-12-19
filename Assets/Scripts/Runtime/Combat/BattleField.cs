@@ -10,6 +10,7 @@ using Game.UI;
 using Game.Roles;
 using Game.Maps;
 using Game.Assets;
+using Game.Mod.Abstraction;
 
 
 namespace Game.Combat
@@ -1042,7 +1043,7 @@ namespace Game.Combat
 						return;
 					}
 				}
-				LuaManager.Call("BATTLE_BeforeRoleAction", this, currentSprite);
+				ExtensionRegistry.Battle.BeforeRoleAction(this, currentSprite);
 				RoleAction(currentSprite);
 			}
 			else
@@ -1467,7 +1468,7 @@ namespace Game.Combat
 							}
 						}
 					}
-					LuaManager.Call("BATTLE_AfterSkillAnimation", this, currentSprite, skillBox, hitNumber);
+					ExtensionRegistry.Battle.AfterSkillAnimation(this, currentSprite, skillBox, hitNumber);
 					Status = BattleStatus.NextActivePersonAction;
 				});
 				if (battleSprite != null && battleSprite.Team != currentSprite.Team)
@@ -1477,7 +1478,7 @@ namespace Game.Combat
 				}
 			}
 			currentSprite.DisplayHpMpBar();
-			LuaManager.Call("BATTLE_BeforeSkillAnimation", this, currentSprite, currentSkill, hitNumber);
+			ExtensionRegistry.Battle.BeforeSkillAnimation(this, currentSprite, currentSkill, hitNumber);
 			if (hitNumber > 0)
 			{
 				double num = 0.5 + (double)((float)currentSprite.Role.fuyuan / 200f) * 0.2;
@@ -1589,7 +1590,7 @@ namespace Game.Combat
 
 		private void Die(BattleSprite sp, AttackResult result)
 		{
-			if (!LuaManager.Call<bool>("BATTLE_Die", new object[3] { this, sp, result }))
+			if (!ExtensionRegistry.Battle.PreventDeath(this, sp, result))
 			{
 				if (sp.Role.HasTalent("百足之虫") && Tools.ProbabilityTest(0.2))
 				{
@@ -1789,7 +1790,7 @@ namespace Game.Combat
 				AudioManager.Instance.PlayEffect("音效.恢复3");
 				target.Refresh();
 			}
-			LuaManager.Call("ITEM_OnItemResultRun", itemResult, target, this);
+			ExtensionRegistry.Item.OnItemResultRun(itemResult, target, this);
 			if (flag)
 			{
 				AudioManager.Instance.PlayEffect("音效.恢复类物品");
@@ -1867,9 +1868,9 @@ namespace Game.Combat
 				num4 = 0;
 				Log(currentSprite.Role.Name + "由于被封穴，无法恢复内力");
 			}
-			string text = LuaManager.Call<string>("BATTLE_Rest", new object[4] { this, currentSprite, num3, num4 });
-			num3 = Convert.ToInt32(text.Split(',')[0]);
-			num4 = Convert.ToInt32(text.Split(',')[1]);
+			BattleRestResult restResult = ExtensionRegistry.Battle.OnRest(this, currentSprite, num3, num4);
+			num3 = restResult.HpRecover;
+			num4 = restResult.MpRecover;
 			if (num3 + currentSprite.Hp > currentSprite.Role.Attributes["maxhp"])
 			{
 				num3 = currentSprite.Role.Attributes["maxhp"] - currentSprite.Hp;

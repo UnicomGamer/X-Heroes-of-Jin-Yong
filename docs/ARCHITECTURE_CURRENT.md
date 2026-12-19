@@ -24,26 +24,26 @@
 | 阶段 | 实际入口与状态交接 |
 | --- | --- |
 | 选择内容 | [构建列表首场景](../ProjectSettings/EditorBuildSettings.asset#L9) 是 ModSelect，不是 MainMenu。[原版入口](../Assets/Scripts/Runtime/UI/ModSelectUI.cs#L83) 传入 null，[Mod 入口](../Assets/Scripts/Runtime/UI/ModItemUI.cs#L91) 传入所选对象，随后都经 Loading 进入主菜单。 |
-| 加载 | [SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L28) 重置资源初始化标记，切换 `GlobalData.CurrentMod`，加载 ModData 并强制初始化 Lua。[LoadingUI](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L78) 在资源包未初始化时预读提示和资源表，再调用 `Init2`；已初始化时走另一条路径。 |
-| 菜单与创角 | [MainMenu.Start](../Assets/Scripts/Runtime/UI/MainMenu.cs#L96) 重载 Lua，按需初始化运行状态；[新游戏](../Assets/Scripts/Runtime/UI/MainMenu.cs#L46) 再初始化并进入 RollRole。[创角完成](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L723) 后，常规 [NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L121) 从 Lua 配置取得初始位置和剧情。 |
-| 地图与剧情 | [GameEngine](../Assets/Scripts/Runtime/Core/GameEngine.cs#L140) 按字符串分派场景，能直接调用已有 MapUI，也能请求加载 Map。[MapUI](../Assets/Scripts/Runtime/UI/MapUI.cs#L275) 逐条执行剧情动作，并可调用引擎切换场景。 |
-| 战斗 | [常规战斗分支](../Assets/Scripts/Runtime/Core/GameEngine.cs#L209) 设置结果回调并进入选人。[RoleSelectMenu](../Assets/Scripts/Runtime/UI/RoleSelectMenu.cs#L317) 把战斗写入 GameEngine；[LoadingUI](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L70) 预载资源，[BattleField](../Assets/Scripts/Runtime/Combat/BattleField.cs#L333) 读取同一对象。直接打开 Battle 时若对象为空会取测试战斗，不能替代正常流程验收。 |
+| 加载 | [SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L29) 重置资源初始化标记，切换 `GlobalData.CurrentMod`，加载 ModData 并强制初始化 Lua。[LoadingUI](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L78) 在资源包未初始化时预读提示和资源表，再调用 `Init2`；已初始化时走另一条路径。 |
+| 菜单与创角 | [MainMenu.Start](../Assets/Scripts/Runtime/UI/MainMenu.cs#L96) 重载 Lua，按需初始化运行状态；[新游戏](../Assets/Scripts/Runtime/UI/MainMenu.cs#L44) 再初始化并进入 RollRole。[创角完成](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L723) 后，常规 [NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L122) 从 Lua 配置取得初始位置和剧情。 |
+| 地图与剧情 | [GameEngine](../Assets/Scripts/Runtime/Core/GameEngine.cs#L141) 按字符串分派场景，能直接调用已有 MapUI，也能请求加载 Map。[MapUI](../Assets/Scripts/Runtime/UI/MapUI.cs#L274) 逐条执行剧情动作，并可调用引擎切换场景。 |
+| 战斗 | [常规战斗分支](../Assets/Scripts/Runtime/Core/GameEngine.cs#L210) 设置结果回调并进入选人。[RoleSelectMenu](../Assets/Scripts/Runtime/UI/RoleSelectMenu.cs#L317) 把战斗写入 GameEngine；[LoadingUI](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L70) 预载资源，[BattleField](../Assets/Scripts/Runtime/Combat/BattleField.cs#L334) 读取同一对象。直接打开 Battle 时若对象为空会取测试战斗，不能替代正常流程验收。 |
 | 存读档 | [SavePanelUI](../Assets/Scripts/Runtime/UI/SavePanelUI.cs#L82) 协调读写，[SaveManager](../Assets/Scripts/Runtime/Save/SaveManager.cs#L11) 按当前 Mod 的 key 区分存档目录。[RuntimeData.Load](../Assets/Scripts/Runtime/Core/RuntimeData.cs#L1028) 重载 Lua、解析存档并清理重建队伍和物品等状态；面板随后请求回到地图。 |
 
 ## 3. 拆分前必须看清的依赖
 
 **会话数据与界面互相引用。** [RuntimeData](../Assets/Scripts/Runtime/Core/RuntimeData.cs#L28) 同时持有界面引用和物品集合，[初始化](../Assets/Scripts/Runtime/Core/RuntimeData.cs#L433) 时创建 GameEngine。引擎调用 MapUI，MapUI 又把动作交还引擎。仅移动 UI 文件会保留双向依赖。先记录一个剧情动作从触发到回调的完整顺序，再确定接口。
 
-**战斗规则与表现交织。** [AttackLogic.Attack](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L23) 接受战场和角色对象，过程中[播放技能动画](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L126)并[调用天赋扩展](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1054)。[战斗 AI](../Assets/Scripts/Runtime/Combat/BattleAI.cs#L181)、[剧情条件](../Assets/Scripts/Runtime/Quest/TriggerLogic.cs#L42) 和[创角](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L740) 也使用 Lua。迁移清单要记录返回值和对传入对象的修改，不能只罗列脚本文件。
+**战斗规则与表现交织。** [AttackLogic.Attack](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L24) 接受战场和角色对象，过程中[播放技能动画](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L127)并[调用天赋扩展](../Assets/Scripts/Runtime/Combat/AttackLogic.cs#L1055)。[战斗 AI](../Assets/Scripts/Runtime/Combat/BattleAI.cs#L182)、[剧情条件](../Assets/Scripts/Runtime/Quest/TriggerLogic.cs#L54) 和[创角](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L740) 也使用 Lua。迁移清单要记录返回值和对传入对象的修改，不能只罗列脚本文件。
 
-**资源与脚本有各自的加载规则。** [XML 加载器](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L213) 依次判断安全资源、Mod、编辑器直读、资源包分支，再按类型和主键建表；同类型重复键记错且保留先前条目。[Lua 加载器](../Assets/Scripts/Runtime/Core/LuaManager.cs#L25) 对 Mod 下的 `jygame/` 模块走 Mod 文件路径，其他请求查询内置文本。现有入口以单个 `CurrentMod` 为上下文，不能把它当作多 Mod 合并规则。
+**资源与脚本有各自的加载规则。** [XML 加载器](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L214) 依次判断安全资源、Mod、编辑器直读、资源包分支，再按类型和主键建表；同类型重复键记错且保留先前条目。[Lua 加载器](../Assets/Scripts/Runtime/Core/LuaManager.cs#L25) 对 Mod 下的 `jygame/` 模块走 Mod 文件路径，其他请求查询内置文本。现有入口以单个 `CurrentMod` 为上下文，不能把它当作多 Mod 合并规则。
 
 ## 4. 优先验证的行为
 
 以下是从代码推导的验证项，不是已复现的故障。使用隔离的测试存档和资源副本。
 
-1. **原版 → Mod → 原版，不退出进程。** [LoadingUI.IsResourceLoaded](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L84) 控制提示表预读，但 [SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L28) 并不重置它。对比每次冷启动与切换后的提示、主菜单配置、角色数据和可见存档，确认是否一致。
-2. **资源加载失败与重试。** [LoadResource](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L215) 在解析前登记 URI，[异常分支](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L274) 只记录错误。用缺表样例检查同一轮重试与清空缓存后重试的差异；不要仅凭初始化结束就判定目录完整。
+1. **原版 → Mod → 原版，不退出进程。** [LoadingUI.IsResourceLoaded](../Assets/Scripts/Runtime/UI/LoadingUI.cs#L84) 控制提示表预读，但 [SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L29) 并不重置它。对比每次冷启动与切换后的提示、主菜单配置、角色数据和可见存档，确认是否一致。
+2. **资源加载失败与重试。** [LoadResource](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L216) 在解析前登记 URI，[异常分支](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L275) 只记录错误。用缺表样例检查同一轮重试与清空缓存后重试的差异；不要仅凭初始化结束就判定目录完整。
 3. **完整主流程。** 从 ModSelect 新建角色，进入剧情、选人、打完一场战斗并返回地图。记录队伍、背包、位置和剧情标记，存入测试槽，重启后读取并比较。编辑器直读和资源包构建分别验证，不能相互代替。
 
 [现有 EditMode 测试](../Assets/Tests/EditMode/) 涉及 Lua 加载、创角、内置资源目录、输入绑定与场景输入模块。本次只检查源码和场景绑定，未运行测试、启动游戏或构建。下一步按上述路径逐项整理 Lua 调用、XML 来源与 Mod 覆盖行为，再执行回归验证。

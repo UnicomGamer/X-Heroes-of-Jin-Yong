@@ -6,6 +6,7 @@ using Game.Maps;
 using Game.Roles;
 using Game.Core;
 using Game.Mod;
+using Game.Mod.Abstraction;
 using Game.Assets;
 
 
@@ -365,7 +366,7 @@ namespace Game.Combat
 			{
 				num++;
 			}
-			return LuaManager.CallWithIntReturn("SKILL_getSize", this, Owner, num);
+			return ExtensionRegistry.Skill.GetSize(this, Owner, num);
 		}
 
 		private int GetCastSize()
@@ -391,7 +392,7 @@ namespace Game.Combat
 					}
 				}
 			}
-			return LuaManager.CallWithIntReturn("SKILL_getCastSize", this, Owner, num);
+			return ExtensionRegistry.Skill.GetCastSize(this, Owner, num);
 		}
 
 		public virtual bool TryAddExp(int exp)

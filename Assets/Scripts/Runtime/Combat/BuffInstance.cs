@@ -1,5 +1,6 @@
 using System;
 using Game.Core;
+using Game.Mod.Abstraction;
 
 namespace Game.Combat
 {
@@ -119,7 +120,7 @@ namespace Game.Combat
 				}
 				break;
 			default:
-				LuaManager.Call("BUFF_OnRoundBuff", this, roundBuffResult);
+				ExtensionRegistry.Buff.OnRoundBuff(this, roundBuffResult);
 				break;
 			}
 			return roundBuffResult;

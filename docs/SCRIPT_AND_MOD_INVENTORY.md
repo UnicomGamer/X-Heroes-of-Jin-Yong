@@ -33,7 +33,7 @@
 
 - 所有平衡参数都放在 [ROOT_getConfigList](../Assets/Resources/textassets/lua/jygame/main.lua.lua#L30) 里，用 `GetConfig`/`GetConfigInt`/`GetConfigDouble` 按需读取，随后缓存在 [LuaManager 的 `_luaConfig` 字典](../Assets/Scripts/Runtime/Core/LuaManager.cs#L130)。
 - 这些参数就是 [GDD 里程碑](GDD.md#milestones) 里「以 Lua 配置默认值为准」的默认值载体。
-- **关键发现：从脚本侧没有调用 `GetConfig`。** 只有 6 处 C# 调用：`gamestart_story`、`gamestart_location`（各 2 处，均在 [GameEngine](../Assets/Scripts/Runtime/Core/GameEngine.cs#L124)），以及 `MAINMENU_MUSIC`、`MAINMENU_BG`（各 1 处，在 [MainMenu](../Assets/Scripts/Runtime/UI/MainMenu.cs#L128)）。其余几十个配置项，以及每个配置项被哪段 C# 消费，需要 grep `GetConfig(` 之外每个键的引用才能确认——这是迁移时必须先补的映射。
+- **关键发现：从脚本侧没有调用 `GetConfig`。** 只有 6 处 C# 调用：`gamestart_story`、`gamestart_location`（各 2 处，均在 [GameEngine](../Assets/Scripts/Runtime/Core/GameEngine.cs#L125)），以及 `MAINMENU_MUSIC`、`MAINMENU_BG`（各 1 处，在 [MainMenu](../Assets/Scripts/Runtime/UI/MainMenu.cs#L150)）。其余几十个配置项，以及每个配置项被哪段 C# 消费，需要 grep `GetConfig(` 之外每个键的引用才能确认——这是迁移时必须先补的映射。
 
 ## 4. 扩展层（30 个 Lua 入口 → 8 个 `_extend` 文件）
 
@@ -55,6 +55,8 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 
 这些入口里没有一个是核心公式。核心公式在 C#。
 
+> **R2 更新（2026-12-19）**：除 `ROLLROLE_*` 7 处真逻辑外的 23 个扩展入口已改走 [ExtensionRegistry](../Assets/Scripts/Runtime/Mod/Abstraction/ExtensionRegistry.cs)（7 组 `IExtension` 接口 + C# 默认实现，见 [Mod/Defaults/](../Assets/Scripts/Runtime/Mod/Defaults/)）；旧 Lua 回调由 [LuaExtensionAdapter](../Assets/Scripts/Runtime/Mod/Adapters/LuaExtensionAdapter.cs) 在 `MOD_MODE` 下兼容。上表保留作旧回调名 → C# 文件的历史映射。
+
 ## 5. 唯一真正的 Lua 业务逻辑：rollrole.lua
 
 [rollrole.lua](../Assets/Resources/textassets/lua/jygame/rollrole.lua.lua) 是迁移工作的大头。它是一套「开局八问 → 逐项配平初始角色 → 随机修正 → 确认生成」的过程。主要行为：
@@ -66,7 +68,7 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 
 **迁移注意点**：
 1. 这里的数值配平无外部数据来源，全部内嵌 Lua。迁移到 C# 时按原样移植即可，但要逐分支写相等性断言。
-2. 难度选项的周目/AutoSaveOnly 分支与 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L121) 的 `Round`/`Rank` 输入有关，是两个需要对齐的入口。
+2. 难度选项的周目/AutoSaveOnly 分支与 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L122) 的 `Round`/`Rank` 输入有关，是两个需要对齐的入口。
 3. 已有 [RollRoleLuaTests](../Assets/Tests/EditMode/RollRoleLuaTests.cs) 覆盖 `ResetGeneratesCharacterForAvailableDifficulties`，是唯一直接测这个 Lua 入口的测试；迁移后应保留等价断言。
 
 ## 6. Lua 运行时（xLua 集成点）
@@ -79,18 +81,18 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 ## 7. XML 数据层（28 张表 → ResourceManager 类型字典）
 
 - 数据表在 [editor/scripts](../Assets/assetbundlesource/editor/scripts/) 下：`roles skills internal_skills special_skills aoyis battles storys storysPY storysCG maps items item_triggers globaltrigger towers grow_templates shops menpai newbie animations resource` 等。
-- [ResourceManager](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L62) 的 `Init` 用固定 `LoadResource<T>(uri, nodepath)` 逐张加载，每张映射一个 C# 类型到主键字典。
+- [ResourceManager](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L63) 的 `Init` 用固定 `LoadResource<T>(uri, nodepath)` 逐张加载，每张映射一个 C# 类型到主键字典。
 - 加载顺序按 `resource → battles → skills → internal_skill → special_skill → roles → aoyi → storys × 3 → maps → items → …` 依次建立；同类型重复 key 只记 error 不覆盖。
-- **资源来源优先级**（[LoadResource](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L213)）：`SECURE_XML` 资源直读 → 有 Mod 时 `ModEditorResourceManager` → 编辑器直读 `assetbundlesource/editor/scripts` → 否则 `AssetBundleManager.GetXml`。**这不是多 Mod 合并，是单一口径的二选一。**
+- **资源来源优先级**（[LoadResource](../Assets/Scripts/Runtime/Resource/ResourceManager.cs#L214)）：`SECURE_XML` 资源直读 → 有 Mod 时 `ModEditorResourceManager` → 编辑器直读 `assetbundlesource/editor/scripts` → 否则 `AssetBundleManager.GetXml`。**这不是多 Mod 合并，是单一口径的二选一。**
 - 数据规模：`roles.xml`、`battles.xml`、`storys.xml`、`maps.xml` 是四张大表。`storys.xml` 是剧情核心，包含 7000+ 的 `DIALOG` action。
 
 ## 8. 剧情执行边界（C# 为主，Mod 覆写为补充）
 
-[MapUI](../Assets/Scripts/Runtime/UI/MapUI.cs#L311) 的 `switch (action.type)` 是剧情引擎本体，覆盖 40 多种 action（`DIALOG/MUSIC/BACKGROUND/BATTLE/ITEM/SELECT/JOIN/…`），全部在 C#。剧情 data 里出现的 action 类型与 C# 支持的类型对齐（DIALOG 占绝对多数）。
+[MapUI](../Assets/Scripts/Runtime/UI/MapUI.cs#L312) 的 `switch (action.type)` 是剧情引擎本体，覆盖 40 多种 action（`DIALOG/MUSIC/BACKGROUND/BATTLE/ITEM/SELECT/JOIN/…`），全部在 C#。剧情 data 里出现的 action 类型与 C# 支持的类型对齐（DIALOG 占绝对多数）。
 
 扩展钩子只有两个：
 
-1. **[GameEngine_extendStoryAction](../Assets/Scripts/Runtime/UI/MapUI.cs#L1464)**：未命中 C# switch 的 action，先交给 Lua，返回 true 表示已消费。
+1. **[GameEngine_extendStoryAction](../Assets/Scripts/Runtime/UI/MapUI.cs#L1465)**：未命中 C# switch 的 action，先交给 Lua，返回 true 表示已消费。
 2. **[TriggerLogic](../Assets/Scripts/Runtime/Quest/TriggerLogic.cs#L1)**：`judge` 先从 Lua `TriggerLogic_getExtensionConditions` 拉扩展条件名列表，若条件类型在列表里则回调 Lua；否则落回 C# 内置的几十个条件判定。
 
 ## 9. Mod 系统现状
@@ -98,7 +100,7 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 **发现/选择**
 - [ModSelectUI](../Assets/Scripts/Runtime/UI/ModSelectUI.cs#L94) 从 `http://www.hanjiasongshu.com/jygamemod/list.xml` 拉在线列表，本地则扫 `modcache/*.xml`；两者都补进 `ModManager.mods`。
 - 下载：[ModItemUI](../Assets/Scripts/Runtime/UI/ModItemUI.cs#L107) 用 `UnityWebRequest` 逐项取文件，写入 `modcache/<key>/`，完成后把 ModInfo 序列化到 `modcache/<key>.xml`。
-- 切换：[ModManager.SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L28) 重置资源初始化与 Lua 初始化，`GlobalData.CurrentMod` 存于 `global.xml`（`current_mod`），`ModData` 存于 `moddata.xml`。**没有多 Mod 并存，加载始终以单个 `CurrentMod` 为上下文。**
+- 切换：[ModManager.SetCurrentMod](../Assets/Scripts/Runtime/Mod/ModManager.cs#L29) 重置资源初始化与 Lua 初始化，`GlobalData.CurrentMod` 存于 `global.xml`（`current_mod`），`ModData` 存于 `moddata.xml`。**没有多 Mod 并存，加载始终以单个 `CurrentMod` 为上下文。**
 - **数据覆盖**：[ModEditorResourceManager.GetXml](../Assets/Scripts/Runtime/Mod/ModEditorResourceManager.cs#L77) 是 Mod 覆盖原版 XML 的入口，支持 `enc` 加密和逐文件哈希校验；贴图/音频走独立的 `sprites/audios` 字典，异步加载。
 - **Lua 热覆盖**：[JyGameLuaLoader](../Assets/Scripts/Runtime/Core/LuaManager.cs#L25) 让 Mod 用自己的 `lua/<name>.lua` 覆盖那个 `jygame/` 模块。
 - 存档隔离：`moddata.xml` 和 save 目录按 `CurrentMod.key` 分路径（无 Mod 时用 `gamedata/`）。仅存档隔离，数据表本体不隔离。

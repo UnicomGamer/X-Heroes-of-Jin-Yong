@@ -8,6 +8,7 @@ using Game.Quest;
 using Game.Roles;
 using Game.Combat;
 using Game.Assets;
+using Game.Mod.Abstraction;
 
 
 namespace Game.Items
@@ -629,7 +630,7 @@ namespace Game.Items
 					itemResult.Buffs = Buff.Parse(trigger.Argvs[0]);
 					continue;
 				}
-				LuaManager.Call("ITEM_OnTryUse", source, target, trigger, itemResult);
+				ExtensionRegistry.Item.OnTryUse(source, target, trigger, itemResult);
 				Debug.Log("error item trigger " + trigger.Name);
 			}
 			return itemResult;

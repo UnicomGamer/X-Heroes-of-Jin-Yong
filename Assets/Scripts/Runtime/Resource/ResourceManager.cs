@@ -11,6 +11,7 @@ using Game.Items;
 using Game.Maps;
 using Game.Minigame;
 using Game.Mod;
+using Game.Mod.Abstraction;
 using Game.Quest;
 using Game.Roles;
 using Game.Save;
@@ -85,7 +86,7 @@ namespace Game.Assets
 				LoadResource<Menpai>("menpai.xml", "root/menpai");
 				LoadResource<Task>("newbie.xml", "root/task");
 				_inited = true;
-				LuaManager.Call("ROOT_onInitedResources");
+				ExtensionRegistry.Story.OnResourcesInitialized();
 			}
 		}
 
@@ -159,7 +160,7 @@ namespace Game.Assets
 			LoadResource<Menpai>("menpai.xml", "root/menpai");
 			LoadResource<Task>("newbie.xml", "root/task");
 			_inited = true;
-			LuaManager.Call("ROOT_onInitedResources");
+			ExtensionRegistry.Story.OnResourcesInitialized();
 			if (callback != null)
 			{
 				callback();

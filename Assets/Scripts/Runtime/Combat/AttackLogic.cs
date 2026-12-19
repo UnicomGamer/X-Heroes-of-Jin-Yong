@@ -5,6 +5,7 @@ using Game.Core;
 using Game.Items;
 using Game.Quest;
 using Game.Roles;
+using Game.Mod.Abstraction;
 
 namespace Game.Combat
 {
@@ -1051,7 +1052,7 @@ namespace Game.Combat
 				target.Sp -= randomInt2;
 				attackResult.AddAttackInfo(target, "-集气 " + randomInt2, Color.yellow);
 			}
-			LuaManager.Call("AttackLogic_extendTalents2", source, target, skill, bf, attackResult);
+			ExtensionRegistry.Attack.ExtendTalents2(source, target, skill, bf, attackResult);
 			if (attackResult.Mp != 0)
 			{
 				string info3 = string.Empty;
@@ -1389,7 +1390,7 @@ namespace Game.Combat
 				{
 					attackResult.AddCastInfo(sourceSprite, new string[1] { "将在谋，不在勇，吾万人敌" });
 				}
-				return LuaManager.Call<AttackResult>("AttackLogic_extendSpecialSkill", new object[5] { attackResult, skill, sourceSprite, targetSprite, bf });
+				return ExtensionRegistry.Attack.ExtendSpecialSkill(attackResult, skill, sourceSprite, targetSprite, bf);
 			}
 			int num5 = 0;
 			switch (skill.Type)
@@ -1929,7 +1930,7 @@ namespace Game.Combat
 			attackFormula.attackUp = num10;
 			attackFormula.criticalHit = num11;
 			attackFormula.defence = num12;
-			LuaManager.Call("AttackLogic_extendTalents3", sourceSprite, targetSprite, skill, bf, attackResult, attackFormula);
+			ExtensionRegistry.Attack.ExtendTalents3(sourceSprite, targetSprite, skill, bf, attackResult, attackFormula);
 			num9 = attackFormula.attackLow;
 			num10 = attackFormula.attackUp;
 			num11 = attackFormula.criticalHit;
@@ -2193,7 +2194,7 @@ namespace Game.Combat
 					attackResult.Hp /= 4;
 				}
 			}
-			LuaManager.Call("AttackLogic_extendTalents", sourceSprite, targetSprite, skill, bf, attackResult);
+			ExtensionRegistry.Attack.ExtendTalents(sourceSprite, targetSprite, skill, bf, attackResult);
 			if (attackResult.Hp > 0)
 			{
 				double num31 = (double)attackResult.Hp / (double)role2.Attributes["maxhp"];

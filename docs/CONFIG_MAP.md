@@ -16,10 +16,10 @@
 
 | 配置键 | 类型 | 消费者（文件）| 语义 |
 | --- | --- | --- | --- |
-| MAINMENU_MUSIC | string | [MainMenu.cs](../Assets/Scripts/Runtime/UI/MainMenu.cs#L133) | 主菜单音乐 |
-| MAINMENU_BG | string | [MainMenu.cs](../Assets/Scripts/Runtime/UI/MainMenu.cs#L128) | 主菜单背景（`地图.*`，走 AB）|
-| gamestart_story | string | [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L127) | 开场剧情 |
-| gamestart_location | string | [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L124) | 开场地点 |
+| MAINMENU_MUSIC | string | [MainMenu.cs](../Assets/Scripts/Runtime/UI/MainMenu.cs#L155) | 主菜单音乐 |
+| MAINMENU_BG | string | [MainMenu.cs](../Assets/Scripts/Runtime/UI/MainMenu.cs#L150) | 主菜单背景（`地图.*`，走 AB）|
+| gamestart_story | string | [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L128) | 开场剧情 |
+| gamestart_location | string | [GameEngine.cs](../Assets/Scripts/Runtime/Core/GameEngine.cs#L125) | 开场地点 |
 | ZHOUMU_ATTACK_ADD | double | CommonSettings | 周目敌攻比例 |
 | ZHOUMU_DEFENCE_ADD | double | CommonSettings | 周目敌防比例 |
 | ZHOUMU_HP_ADD | double | CommonSettings | 周目敌血比例 |
@@ -59,7 +59,7 @@
 | BUFF_LIST | string[] | [Buff.cs](../Assets/Scripts/Runtime/Combat/Buff.cs#L8) | BUFF 列表 |
 | DEBUFF_LIST | string[] | Buff | DEBUFF 列表 |
 | BATTLE_SPEEDUP_RATE | double | [BattleConfigUI.cs](../Assets/Scripts/Runtime/UI/BattleConfigUI.cs#L29) | 战斗加速倍速 |
-| BATTLE_MOVEBLOCK_MAX_X | int | [BattleField.cs](../Assets/Scripts/Runtime/Combat/BattleField.cs#L182) | 战斗格横向数 |
+| BATTLE_MOVEBLOCK_MAX_X | int | [BattleField.cs](../Assets/Scripts/Runtime/Combat/BattleField.cs#L183) | 战斗格横向数 |
 | BATTLE_MOVEBLOCK_MAX_Y | int | BattleField | 战斗格纵向数 |
 | BATTLE_MOVEBLOCK_LENGTH | int | BattleField | 格子长 |
 | BATTLE_MOVEBLOCK_WIDTH | int | BattleField | 格子宽 |

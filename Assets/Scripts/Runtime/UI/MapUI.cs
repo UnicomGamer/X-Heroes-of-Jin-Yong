@@ -13,6 +13,7 @@ using Game.UI;
 using Game.Roles;
 using Game.Combat;
 using Game.Mod;
+using Game.Mod.Abstraction;
 using Game.Assets;
 using Game.Save;
 
@@ -1461,7 +1462,7 @@ public class MapUI : MonoBehaviour
 			break;
 		}
 		default:
-			if (!LuaManager.Call<bool>("GameEngine_extendStoryAction", new object[4] { this, action, array, callback }))
+			if (!ExtensionRegistry.Story.HandleStoryAction(this, action, array, callback))
 			{
 				Debug.LogError("invalid story action type:" + action.type);
 				ExecuteNextStoryAction(callback);
@@ -1951,7 +1952,7 @@ public class MapUI : MonoBehaviour
 					role.mp = role.Attributes["maxmp"];
 					dialogs.Add(StoryAction.CreateDialog(role, "内力上限增加了【" + itemResult.MaxMp + "】！"));
 				}
-				LuaManager.Call("ITEM_OnUseUpgradeItem", itemResult, role);
+				ExtensionRegistry.Item.OnUseUpgradeItem(itemResult, role);
 				RuntimeData.Instance.addItem(item, -1);
 				AudioManager.Instance.PlayEffect("音效.升级");
 			}

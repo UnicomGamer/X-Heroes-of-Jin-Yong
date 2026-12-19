@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using Game.Combat;
 using Game.Core;
 using Game.Mod;
+using Game.Mod.Abstraction;
 using Game.Assets;
 
 public class AchievementPanelUI : MonoBehaviour
@@ -128,7 +129,7 @@ public class AchievementPanelUI : MonoBehaviour
 
 	private void Refresh()
 	{
-		string text = LuaManager.Call<string>("GameEngine_jianghuContent", new object[1] { this });
+		string text = ExtensionRegistry.Story.GetJianghuContent(this);
 		Text component = JianghuLilianTextObj.GetComponent<Text>();
 		component.text = text;
 		string text2 = string.Empty;

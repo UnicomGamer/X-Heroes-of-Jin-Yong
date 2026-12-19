@@ -8,6 +8,7 @@ using Game.Quest;
 using Game.Maps;
 using Game.Items;
 using Game.Mod;
+using Game.Mod.Abstraction;
 using Game.Assets;
 using Game.Roles;
 using Game.Save;
@@ -552,7 +553,7 @@ namespace Game.Core
 				LuaManager.Reload();
 				return;
 			}
-			if (!LuaManager.Call<bool>("GameEngine_extendConsole", new object[3] { this, type, value }))
+			if (!ExtensionRegistry.Story.HandleConsole(this, type, value))
 			{
 				string currentBigMap = RuntimeData.Instance.CurrentBigMap;
 				CurrentSceneType = "map";
