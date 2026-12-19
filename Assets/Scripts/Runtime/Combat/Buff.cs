@@ -5,9 +5,9 @@ namespace Game.Combat
 {
 	public class Buff
 	{
-		public static string[] BuffNames = LuaManager.GetConfig<string[]>("BUFF_LIST");
+		public static string[] BuffNames = GameConfig.BuffList;
 
-		public static string[] DebuffNames = LuaManager.GetConfig<string[]>("DEBUFF_LIST");
+		public static string[] DebuffNames = GameConfig.DebuffList;
 
 		public string Name;
 

@@ -122,19 +122,19 @@ namespace Game.Core
 		public void NewGame()
 		{
 			RuntimeData.Instance.KeyValues["original_主角之家.开场"] = "0";
-			RuntimeData.Instance.SetLocation("大地图", LuaManager.GetConfig("gamestart_location"));
+			RuntimeData.Instance.SetLocation("大地图", GameConfig.GameStartLocation);
 			RuntimeData.Instance.TrialRoles = string.Empty;
 			RuntimeData.Instance.Rank = -1;
-			string config = LuaManager.GetConfig("gamestart_story");
+			string config = GameConfig.GameStartStory;
 			SwitchGameScene("story", config);
 		}
 
 		public void NewGameJump()
 		{
 			RuntimeData.Instance.KeyValues["original_主角之家.开场"] = "0";
-			RuntimeData.Instance.SetLocation("大地图", LuaManager.GetConfig("gamestart_location"));
+			RuntimeData.Instance.SetLocation("大地图", GameConfig.GameStartLocation);
 			RuntimeData.Instance.TrialRoles = string.Empty;
-			string config = LuaManager.GetConfig("gamestart_story");
+			string config = GameConfig.GameStartStory;
 			SwitchGameScene("story", config);
 		}
 

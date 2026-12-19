@@ -145,7 +145,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_XIANGZI_ITEM_COUNT");
+				return GameConfig.MaxXiangziItemCount;
 			}
 		}
 

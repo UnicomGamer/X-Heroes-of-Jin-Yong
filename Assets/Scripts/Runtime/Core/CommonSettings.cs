@@ -128,7 +128,7 @@ namespace Game.Core
 			{
 				if (MOD_MODE)
 				{
-					return LuaManager.GetConfig<bool>("CONSOLE");
+					return GameConfig.Console;
 				}
 				return (Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.OSXEditor) ? true : false;
 			}
@@ -167,7 +167,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("DEFAULT_MAX_GAME_SPTIME");
+				return GameConfig.DefaultMaxGameSptime;
 			}
 		}
 
@@ -175,7 +175,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("PER_MAXLEVEL_ADD_BY_ZHOUMU");
+				return GameConfig.PerMaxLevelAddByZhoumu;
 			}
 		}
 
@@ -183,7 +183,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigDouble("ZHOUMU_ATTACK_ADD");
+				return GameConfig.ZhoumuAttackAdd;
 			}
 		}
 
@@ -191,7 +191,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigDouble("ZHOUMU_DEFENCE_ADD");
+				return GameConfig.ZhoumuDefenceAdd;
 			}
 		}
 
@@ -199,7 +199,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigDouble("ZHOUMU_HP_ADD");
+				return GameConfig.ZhoumuHpAdd;
 			}
 		}
 
@@ -207,7 +207,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigDouble("ZHOUMU_MP_ADD");
+				return GameConfig.ZhoumuMpAdd;
 			}
 		}
 
@@ -215,7 +215,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_INTERNALSKILL_COUNT");
+				return GameConfig.MaxInternalSkillCount;
 			}
 		}
 
@@ -223,7 +223,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_SKILL_COUNT");
+				return GameConfig.MaxSkillCount;
 			}
 		}
 
@@ -231,7 +231,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_ATTRIBUTE");
+				return GameConfig.MaxAttribute;
 			}
 		}
 
@@ -239,7 +239,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_SKILL_LEVEL");
+				return GameConfig.MaxSkillLevel;
 			}
 		}
 
@@ -247,7 +247,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_INTERNALSKILL_LEVEL");
+				return GameConfig.MaxInternalSkillLevel;
 			}
 		}
 
@@ -255,7 +255,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigDouble("YUANBAO_DROP_RATE");
+				return GameConfig.YuanbaoDropRate;
 			}
 		}
 
@@ -263,7 +263,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_HPMP") + (RuntimeData.Instance.Round - 1) * LuaManager.GetConfigInt("MAX_HPMP_PER_ROUND");
+				return GameConfig.MaxHpMp + (RuntimeData.Instance.Round - 1) * GameConfig.MaxHpMpPerRound;
 			}
 		}
 
@@ -271,7 +271,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("MAX_LEVEL");
+				return GameConfig.MaxLevel;
 			}
 		}
 
@@ -279,7 +279,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfig<string[]>("randomBattleMusics");
+				return GameConfig.RandomBattleMusics;
 			}
 		}
 
@@ -287,7 +287,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfig<string[]>("EnemyRandomTalentsList");
+				return GameConfig.EnemyRandomTalentsList;
 			}
 		}
 
@@ -295,7 +295,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfig<string[]>("EnemyRandomTalentListCrazy1");
+				return GameConfig.EnemyRandomTalentListCrazy1;
 			}
 		}
 
@@ -303,7 +303,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfig<string[]>("EnemyRandomTalentListCrazy2");
+				return GameConfig.EnemyRandomTalentListCrazy2;
 			}
 		}
 
@@ -311,7 +311,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfig<string[]>("EnemyRandomTalentListCrazy3");
+				return GameConfig.EnemyRandomTalentListCrazy3;
 			}
 		}
 
@@ -319,7 +319,7 @@ namespace Game.Core
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("SMALLGAME_MAX_ATTRIBUTE");
+				return GameConfig.SmallGameMaxAttribute;
 			}
 		}
 

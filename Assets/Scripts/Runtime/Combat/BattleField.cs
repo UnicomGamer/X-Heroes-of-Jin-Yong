@@ -180,7 +180,7 @@ namespace Game.Combat
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_MAX_X");
+				return GameConfig.BattleMoveBlockMaxX;
 			}
 		}
 
@@ -188,7 +188,7 @@ namespace Game.Combat
 		{
 			get
 			{
-				return LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_MAX_Y");
+				return GameConfig.BattleMoveBlockMaxY;
 			}
 		}
 
@@ -569,12 +569,12 @@ namespace Game.Combat
 
 		public static int ToScreenX(int x)
 		{
-			return (x - LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_MARGIN_RIGHT")) * LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_LENGTH");
+			return (x - GameConfig.BattleMoveBlockMarginRight) * GameConfig.BattleMoveBlockLength;
 		}
 
 		public static int ToScreenY(int y)
 		{
-			return (y - LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_MARGIN_TOP")) * LuaManager.GetConfigInt("BATTLE_MOVEBLOCK_WIDTH");
+			return (y - GameConfig.BattleMoveBlockMarginTop) * GameConfig.BattleMoveBlockWidth;
 		}
 
 		public BattleSprite GetSprite(int x, int y)
@@ -1318,13 +1318,13 @@ namespace Game.Combat
 					currentSkill = new AoyiInstance(currentSkill, aoyi);
 					if (currentSprite.Role.Female)
 					{
-						AudioManager.Instance.PlayRandomEffect(LuaManager.GetConfig<string[]>("AOYI_SOUND_FEMALE"));
-						AudioManager.Instance.PlayRandomEffect(LuaManager.GetConfig<string[]>("AOYI_EFFECT"));
+						AudioManager.Instance.PlayRandomEffect(GameConfig.AoyiSoundFemale);
+						AudioManager.Instance.PlayRandomEffect(GameConfig.AoyiEffect);
 					}
 					else
 					{
-						AudioManager.Instance.PlayRandomEffect(LuaManager.GetConfig<string[]>("AOYI_SOUND_MALE"));
-						AudioManager.Instance.PlayRandomEffect(LuaManager.GetConfig<string[]>("AOYI_EFFECT"));
+						AudioManager.Instance.PlayRandomEffect(GameConfig.AoyiSoundMale);
+						AudioManager.Instance.PlayRandomEffect(GameConfig.AoyiEffect);
 					}
 				}
 			}

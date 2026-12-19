@@ -16,9 +16,9 @@
 
 ## 2. 自动化测试
 
-`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → 基线 **26 个用例全部 Passed**，0 失败 0 报错（R2 新增 `ExtensionRegistryTests` 4 个、R3 新增 `RuntimeDecouplingTests` 4 个，当前共 **34 个用例全部 Passed**）。
+`unity command test run --mode editor --filter-type assembly --filter Game.EditModeTests` → 基线 **26 个用例全部 Passed**，0 失败 0 报错（R2 新增 `ExtensionRegistryTests` 4 个、R3 新增 `RuntimeDecouplingTests` 4 个、R4 新增 `GameConfigTests` 2 个与 `RollRoleServiceTests` 12 个，当前共 **48 个用例全部 Passed**）。
 
-覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（创角难度分支）、`ResourceCatalogTests`（内置资源目录），以及 R2/R3 的 `ExtensionRegistryTests`（扩展接口注册表/默认实现/Lua 适配器）、`RuntimeDecouplingTests`（运行时封装层边界与物品数据容器）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
+覆盖类别：`InputBindingsTests`（快捷键、序列化、键鼠独立）、`InputModuleTests`（场景只用新 InputModule）、`LuaSmokeTests`（Lua 解析程序集、模块回退、配置加载）、`RollRoleLuaTests`（旧 Lua 创角难度分支参考路径）、`RollRoleServiceTests`（C# 创角 7 个难度分支、题目/头像/奖励队友数据、全部选项与难度矩阵的 Lua-vs-C# 差分相等、周目/试炼奖励、随机修正总和）、`GameConfigTests`（50 个配置默认值与内置 `main.lua` 逐键相等、`MOD_MODE` 覆盖）、`ResourceCatalogTests`（内置资源目录），以及 R2/R3 的 `ExtensionRegistryTests`（扩展接口注册表/默认实现/Lua 适配器）、`RuntimeDecouplingTests`（运行时封装层边界与物品数据容器）。项目目前没有 `Game.*` 命名的 PlayMode 用例（只有 Unity.InputSystem 自带的集成测试）。
 
 ## 3. 新建角色流程（端到端实测）
 
@@ -27,12 +27,14 @@
 | 步骤 | 实测结果 |
 | --- | --- |
 | 进入创角 | `RollRole` 场景，`RollRoleUI.active=True`，问答菜单亮相 |
-| 开局八问 | 每问选项数依次 6/5/5/4/5/5/6/4，与 [rollrole.lua](../Assets/Resources/textassets/lua/jygame/rollrole.lua.lua) 的分支数一致 |
-| 难度分支 | 一周目非自动存档时呈现正常选项 |
+| 开局八问 | q1–q7 选项数依次 6/5/5/4/5/5/6，与 [rollrole.lua](../Assets/Resources/textassets/lua/jygame/rollrole.lua.lua) / [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12) 的分支数一致；q0/q9 为「继续..」前导 |
+| 难度分支 | 一周目非自动存档时呈现正常 4 个难度选项（简单/进阶/炼狱/无悔）|
 | 姓名输入 | 输入「测试侠」，确认后进入头像选择 |
-| 头像选择 | `headSelectMenu.OnConfirm()` 后回到欢迎剧情 |
-| 生成角色 | `makeRole=True`，`makeMoney=6100`，`Round=1`，`AutoSaveOnly=False`，名字「测试侠」|
+| 头像选择 | 24 个头像项，`headSelectMenu.OnConfirm()` 后回到欢迎剧情 |
+| 生成角色 | `makeRole` 名字「测试侠」，`makeMoney=6100`，`makeItems=12`，`Round=1`，`AutoSaveOnly=False`，`GameMode=normal`；`resetButton_Click()` 重掷后保持角色/金钱/物品有效 |
 | 确认进入 | `okButton_Click()` → 切到 `Map` 场景 |
+
+**R4 回归（2026-12-19）**：以上流程在非 `MOD_MODE` 下改走 C# `RollRoleService`（`RollRoleUI.Show → ShowQuestion → ShowInputName → ShowHeadSelect → Reset → JumpSelectCallback`），实测 `Map` 队伍 1 人、金币 6100、位置 `新手村_出生`；随后设置 `CurrentSceneValue="测试战斗"` 进入 `BattleSelectRole`/`Battle`，开启自动战斗后 `Status` 由 `Acting` 推进至 `Win`（存活 5/5），控制台无新增 error。回归未写入真实存档，Play Mode 写入的 `gamedata/moddata.xml` 已还原。
 
 ## 4. 大地图与数据完整性
 

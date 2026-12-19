@@ -1,6 +1,6 @@
 # 目标架构
 
-2026-12-19 · 这是「目标」，不是「现状」。现状见 [ARCHITECTURE_CURRENT.md](ARCHITECTURE_CURRENT.md)，脚本层盘点见 [SCRIPT_AND_MOD_INVENTORY.md](SCRIPT_AND_MOD_INVENTORY.md)，回归基线见 [GAMEPLAY_REGRESSION.md](GAMEPLAY_REGRESSION.md)。本文件内容当前都未实现，写出来是为了给第 5 步路线图一个可以对照的靶子。
+2026-12-19 · 这是「目标」，不是「现状」。现状见 [ARCHITECTURE_CURRENT.md](ARCHITECTURE_CURRENT.md)，脚本层盘点见 [SCRIPT_AND_MOD_INVENTORY.md](SCRIPT_AND_MOD_INVENTORY.md)，回归基线见 [GAMEPLAY_REGRESSION.md](GAMEPLAY_REGRESSION.md)。R2（扩展接口收敛）、R3（运行时解耦）、R4（rollrole 移植 + 类型化配置）已完成，其余目标项尚未实现，路线进度见 [ROADMAP.md](ROADMAP.md)。
 
 **一句话目标：HybridCLR 取代 xLua，业务逻辑全部回到 C#，Mod 得到比「Lua 覆写」更强的扩展能力——同时不破坏原版数值与剧情保真。**
 
@@ -10,14 +10,14 @@
 
 | 现在的样子 | 目标 |
 | --- | --- |
-| `main.lua` 几十个数值常量当配置用 | 配置数据表 / 类型化 `Config` 对象 |
-| `rollrole.lua` 446 行真逻辑 | 移植成 C# `RollRoleService` |
-| 8 个 `_extend` Lua 回调等 Mod 覆写 | 显式 `IExtension` 接口 + 注册表，C# 实现，Mod 通过程序集热更提供实现 |
+| `main.lua` 几十个数值常量当配置用 | 配置数据表 / 类型化 `Config` 对象（R4 ✅ 已内联为 [GameConfig](../Assets/Scripts/Runtime/Core/GameConfig.cs#L15)）|
+| `rollrole.lua` 446 行真逻辑 | 移植成 C# `RollRoleService`（R4 ✅ 已移植）|
+| 8 个 `_extend` Lua 回调等 Mod 覆写 | 显式 `IExtension` 接口 + 注册表，C# 实现，Mod 通过程序集热更提供实现（R2 ✅）|
 | xLua 当脚本运行时 | HybridCLR 当解释器/热更运行时，xLua 最终移除 |
 | `RuntimeData` 既是会话数据又是界面持有者 | `Session`（纯数据）+ 明确的 UI 绑定，告别双向引用 |
 | 单 `CurrentMod` 覆盖 | 多 Mod 合并 + 依赖 + 加载顺序 + 存档隔离 |
 
-关键次序（来自盘点）：**先拆 LuaManager 的「运行时封装」和「业务入口」，再建扩展接口，再切 HybridCLR。** 不能在没理清 30 个回调边界之前就换底座。（R2 扩展接口收敛、R3 运行时解耦已完成，见 [ROADMAP](ROADMAP.md)。）
+关键次序（来自盘点）：**先拆 LuaManager 的「运行时封装」和「业务入口」，再建扩展接口，再切 HybridCLR。** 不能在没理清 30 个回调边界之前就换底座。（R2 扩展接口收敛、R3 运行时解耦、R4 真逻辑与配置回 C# 已完成，见 [ROADMAP](ROADMAP.md)。）
 
 ## 2. 脚本运行时决策（D-003 的落地）
 
@@ -81,11 +81,11 @@ Game.Bootstrap ──► Game.UI ──► Game.Gameplay ──► Game.Data
 
 ## 4. 配置系统
 
-今天的配置是 `main.lua` 的 `ROOT_getConfigList` + `GetConfig<T>` 惰性缓存。目标：
+R4 前的配置是 `main.lua` 的 `ROOT_getConfigList` + `GetConfig<T>` 惰性缓存。目标：
 
-1. 配置项定义成**类型化 `GameConfig`**（字段 + 类型 + 默认值 + 说明），不再是 `Dictionary<string,object>` 强制转型。
+1. 配置项定义成**类型化 `GameConfig`**（字段 + 类型 + 默认值 + 说明），不再是 `Dictionary<string,object>` 强制转型。**R4 已完成**：50 键内联为强类型属性，[GameConfigTests](../Assets/Tests/EditMode/GameConfigTests.cs) 逐键锁定默认值并与旧 `main.lua` 相等；`MOD_MODE` 下保留旧 Lua 表覆盖层兼容旧 Mod。
 2. 数据来源支持「内置默认 → Mod 覆盖 → 特定 Mod 覆盖」的**多源合并**，而不是现在二选一。
-3. 迁移时先补 [盘点 §11](SCRIPT_AND_MOD_INVENTORY.md#11-未解决的事) 里缺的「配置键消费者映射」，确认哪些配置是真在用、哪些是死配置。
+3. 迁移时先补 [盘点 §11](SCRIPT_AND_MOD_INVENTORY.md#11-未解决的事) 里缺的「配置键消费者映射」，确认哪些配置是真在用、哪些是死配置。**R0 已完成**（[CONFIG_MAP.md](CONFIG_MAP.md)：50 键全部有消费者）。
 
 ## 5. 扩展系统（Mod 的新接口，替代今日 Lua 覆写）
 
@@ -113,7 +113,7 @@ public interface IStoryExtension  { /* GameEngine_extendStoryAction / TriggerLog
 
 - **纯规则层**：`BattleSimulation` 算出 `AttackResult`（伤害、命中、Buff、死亡），不碰 GameObject、不碰 Sprite、不碰 Lua。
 - **表现层**：`BattlePresentation` 读 `AttackResult` 播动画/音效/飘字。
-- 这样战斗公式能脱离 Unity 跑单测（今天只有 [RollRoleLuaTests](../Assets/Tests/EditMode/RollRoleLuaTests.cs) 测创角，战斗数值没有独立测试），也是 D-002「不改数值」的保障——迁移前后用同一套断言锁死原版公式。
+- 这样战斗公式能脱离 Unity 跑单测（R4 前只有 [RollRoleLuaTests](../Assets/Tests/EditMode/RollRoleLuaTests.cs) 等创角测试，战斗数值没有独立测试；R4 已新增 [GameConfigTests](../Assets/Tests/EditMode/GameConfigTests.cs) 与 [RollRoleServiceTests](../Assets/Tests/EditMode/RollRoleServiceTests.cs)），也是 D-002「不改数值」的保障——迁移前后用同一套断言锁死原版公式。
 
 ## 7. 保存 / 迁移 / 兼容
 
@@ -132,5 +132,5 @@ public interface IStoryExtension  { /* GameEngine_extendStoryAction / TriggerLog
 
 1. **HybridCLR 的「Mod 程序集」载体格式**：dll/AB、签名、从 `modcache` 装载、跨平台（尤其 IL2CPP/移动端）——需要一次 HybridCLR 官方文档核对，而不是凭印象。
 2. **旧 Mod 兼容的边界**：是「永久保留 Lua 适配器」还是「给一个迁移期」，决定 xLua 能否真正移除、何时移除。
-3. **`case "battle"` 的 P0 缺陷**（[回归 §6](GAMEPLAY_REGRESSION.md#6-发现的问题) 记录的入口空引用），是作为迁移第一批修，还是单独先行修——需要一次产品/技术决断。
-4. **配置键消费者映射**（[盘点 §11](SCRIPT_AND_MOD_INVENTORY.md#11-未解决的事)）还没做，是第 5 步路线图的前置任务。
+3. **`case "battle"` 的 P0 缺陷**（[回归 §6](GAMEPLAY_REGRESSION.md#6-发现的问题) 记录的入口空引用）— ✅ R1 已修（定性为死分支，并在 RoleSelectUI 加 null 防护）。
+4. **配置键消费者映射**（[盘点 §11](SCRIPT_AND_MOD_INVENTORY.md#11-未解决的事)）— ✅ R0 已补（[CONFIG_MAP.md](CONFIG_MAP.md)），R4 已类型化。

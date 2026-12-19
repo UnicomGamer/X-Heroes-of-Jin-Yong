@@ -14,7 +14,7 @@ namespace Game.Combat
 		{
 			get
 			{
-				return Convert.ToSingle(LuaManager.GetConfigDouble("BATTLE_MOVEBLOCK_SCALE"));
+				return Convert.ToSingle(GameConfig.BattleMoveBlockScale);
 			}
 		}
 

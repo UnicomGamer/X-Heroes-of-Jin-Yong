@@ -46,7 +46,7 @@ namespace Game.Tests
             {
                 GlobalData.CurrentMod = useTemplateMod ? new ModInfo { key = "Template" } : null;
                 LuaManager.Reload();
-                Assert.That(LuaManager.GetConfig("MAINMENU_MUSIC"), Is.EqualTo("音乐.武侠回忆"));
+                Assert.That(GameConfig.MainMenuMusic, Is.EqualTo("音乐.武侠回忆"));
                 using (var files = LuaManager.Call<LuaTable>("ROOT_getLuaFiles"))
                     Assert.That(files.Length, Is.EqualTo(9));
                 Assert.That(LuaScriptRuntime.HasGlobalFunction("ROOT_getConfigList"), Is.True);

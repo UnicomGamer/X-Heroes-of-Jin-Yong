@@ -2,7 +2,7 @@
 
 2026-12-19 · 静态源码盘点，只 [GDD 决定的 D-003](GDD.md#decisions) 生效前基线。本文是 D-003 里「未来改用 HybridCLR」和「扩展 Mod 功能」两个计划的唯一事实来源；后续脚本改动须在此更新。
 
-**结论：这版脚本不是「业务逻辑 + 配置」两桶，而是一套「配置 + 扩展回调」模板。** 绝大部分游戏逻辑已经在 C#。只剩创角初始化的 446 行 Lua，其余 8 个 `.lua` 是返回默认值、等待 Mod 覆写的扩展回调。从 xLua 换 HybridCLR 时，后者先变成真正要迁移的东西，前者本质是一个覆盖规则。
+**结论：这版脚本不是「业务逻辑 + 配置」两桶，而是一套「配置 + 扩展回调」模板。** R2–R4 之后，原来的 446 行创角逻辑已由 [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12) 承接，50 项配置已由 [GameConfig](../Assets/Scripts/Runtime/Core/GameConfig.cs#L15) 承接；内置 `jygame/*.lua` 仅作为旧 Mod 兼容层（`MOD_MODE`）与相等性测试的参考基准保留。从 xLua 换 HybridCLR 时，核心是收尾扩展回调的 Lua 适配器与旧 Mod 兼容决策。
 
 ## 1. 一句话全貌
 
@@ -11,7 +11,7 @@
 | 非 xLua 业务 Lua 文件 | 69 个（含 `resources/` 里的全部 `.lua`） |
 | 实际 `require` 进游戏环境的 | 11 个（`main` + `ROOT_getLuaFiles` 里的 9 + `test`） |
 | XML 数据表 | 28 张，在 [editor/scripts](../Assets/assetbundlesource/editor/scripts/) 下 |
-| 运行时代码库 | 207 个 C# 文件、1 个运行时程序集、17 个文件共 91 次直接 `LuaManager` 引用（R3 拆分后业务入口只保留配置读取与调用转发） |
+| 运行时代码库 | 209 个 C# 文件、1 个运行时程序集、9 个文件含 `LuaManager.` 引用（R4 后配置读取移至 `GameConfig`，`LuaManager` 仅保留调用转发与初始化转发） |
 
 ## 2. Lua 结构
 
@@ -21,19 +21,20 @@
 
 | 角色 | 文件 | 行数 | 说明 |
 | --- | --- | ---: | --- |
-| **配置** | main.lua | 292 | `ROOT_getLuaFiles`、`ROOT_getConfigList`、`ROOT_onInitedResources`；全部数值常量 |
-| **真逻辑** | rollrole.lua | 446 | 创角问答、难度分支、按答案配平初始角色 |
+| **配置** | main.lua | 292 | `ROOT_getLuaFiles`、`ROOT_getConfigList`、`ROOT_onInitedResources`；R4 默认值已内联进 `GameConfig`，`MOD_MODE` 下仍读取 Mod 的覆盖 |
+| **真逻辑** | rollrole.lua | 446 | 创角问答、难度分支、按答案配平初始角色；R4 已移植为 [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12)，`MOD_MODE` 保留旧 Lua 路径 |
 | 扩展钩子 | AttackLogic.lua | 68 | 天赋/特殊技能扩展 |
 | 扩展钩子 | battle.lua | 95 | 每回合/死亡/休息的 `HasTalent` 特例 |
 | 扩展钩子 | GameEngine.lua | 69 | 控制台、剧情动作、成就面板 |
 | 扩展钩子 | triggerlogic.lua、AI.lua、skill.lua、buff.lua、item.lua | 28+19+22+29+44 | 返回默认值，等待覆写 |
 | 占位 | test.lua | 8 | `ROOT_getLuaFiles` 未包含，仅 [LuaScriptRuntime 硬编码 require](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L23) |
 
-## 3. 配置层（main.lua → `GetConfig`）
+## 3. 配置层（main.lua → `GameConfig`）
 
-- 所有平衡参数都放在 [ROOT_getConfigList](../Assets/Resources/textassets/lua/jygame/main.lua.lua#L30) 里，用 `GetConfig`/`GetConfigInt`/`GetConfigDouble` 按需读取，随后缓存在 [LuaManager 的 `_luaConfig` 字典](../Assets/Scripts/Runtime/Core/LuaManager.cs#L13)。
-- 这些参数就是 [GDD 里程碑](GDD.md#milestones) 里「以 Lua 配置默认值为准」的默认值载体。
-- **关键发现：从脚本侧没有调用 `GetConfig`。** 只有 6 处 C# 调用：`gamestart_story`、`gamestart_location`（各 2 处，均在 [GameEngine](../Assets/Scripts/Runtime/Core/GameEngine.cs#L125)），以及 `MAINMENU_MUSIC`、`MAINMENU_BG`（各 1 处，在 [MainMenu](../Assets/Scripts/Runtime/UI/MainMenu.cs#L150)）。其余几十个配置项，以及每个配置项被哪段 C# 消费，需要 grep `GetConfig(` 之外每个键的引用才能确认——这是迁移时必须先补的映射。
+> **R4 更新（2026-12-19）**：配置已类型化。50 个键的默认值逐键内联到 [GameConfig](../Assets/Scripts/Runtime/Core/GameConfig.cs#L15) 的强类型静态属性，消费者直接读 `GameConfig.*`；[LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L10) 的 `GetConfig*` 与 `_luaConfig` 缓存已删除。`MOD_MODE` 下 `LuaManager.Init(true)` 在恢复默认值后调用 `GameConfig.LoadLegacyLuaOverridesIfNeeded()`，经 [LuaScriptRuntime.ReadGlobalTable](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs) 读取 Mod 的 `ROOT_getConfigList` 覆盖同名旧键（含唯一全小写键 `randomBattleMusics`）。非 Mod 路径不读取 Lua 配置表。
+
+- 所有平衡参数的映射与消费者见 [CONFIG_MAP.md](CONFIG_MAP.md)（R0 盘点时发现原文误写的 47 键实际为 50 键）。
+- 这些参数就是 [GDD 里程碑](GDD.md#milestones) 里「以 Lua 配置默认值为准」的默认值载体；[GameConfigTests](../Assets/Tests/EditMode/GameConfigTests.cs) 逐键断言 `GameConfig` 默认值与内置 `main.lua` 相等，并验证 `MOD_MODE` 覆盖与未覆盖键回退。
 
 ## 4. 扩展层（30 个 Lua 入口 → 8 个 `_extend` 文件）
 
@@ -50,26 +51,29 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 | Core/ResourceManager.cs + Resource | `ROOT_onInitedResources` | 回调 |
 | Quest/TriggerLogic.cs | `TriggerLogic_getExtensionConditions` `TriggerLogic_judge` | 扩展条件表 + 条件判定 |
 | UI/MapUI.cs | `GameEngine_extendStoryAction` `ITEM_OnUseUpgradeItem` | 剧情动作扩展 |
-| UI/RollRoleUI.cs | `ROLLROLE_start` `ROLLROLE_Reset` `ROLLROLE_getBonusRole` | 真逻辑，见 §5 |
+| UI/RollRoleUI.cs | `ROLLROLE_start` `ROLLROLE_Reset` `ROLLROLE_getBonusRole` | R4 后非 Mod 走 [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12)，仅 `MOD_MODE` 保留旧 Lua 路径 |
 | UI/AchievementPanelUI.cs | `GameEngine_jianghuContent` | 拼面板文字 |
 
 这些入口里没有一个是核心公式。核心公式在 C#。
 
 > **R2 更新（2026-12-19）**：除 `ROLLROLE_*` 7 处真逻辑外的 23 个扩展入口已改走 [ExtensionRegistry](../Assets/Scripts/Runtime/Mod/Abstraction/ExtensionRegistry.cs)（7 组 `IExtension` 接口 + C# 默认实现，见 [Mod/Defaults/](../Assets/Scripts/Runtime/Mod/Defaults/)）；旧 Lua 回调由 [LuaExtensionAdapter](../Assets/Scripts/Runtime/Mod/Adapters/LuaExtensionAdapter.cs) 在 `MOD_MODE` 下兼容。上表保留作旧回调名 → C# 文件的历史映射。
+>
+> **R4 更新（2026-12-19）**：`ROLLROLE_*` 已在非 Mod 路径移植为 C#（[RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12)），`MOD_MODE` 下 [RollRoleUI](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L131) 仍调用旧 `ROLLROLE_start/Reset/getBonusRole` 以兼容旧 Mod 对 `rollrole.lua` 的覆盖。
 
-## 5. 唯一真正的 Lua 业务逻辑：rollrole.lua
+## 5. 原 Lua 业务逻辑：rollrole.lua → `RollRoleService`（R4 已迁移）
 
-[rollrole.lua](../Assets/Resources/textassets/lua/jygame/rollrole.lua.lua) 是迁移工作的大头。它是一套「开局八问 → 逐项配平初始角色 → 随机修正 → 确认生成」的过程。主要行为：
+[rollrole.lua](../Assets/Resources/textassets/lua/jygame/rollrole.lua.lua) 是原迁移工作的大头。它是一套「开局八问 → 逐项配平初始角色 → 随机修正 → 确认生成」的过程。**R4 已完整移植为 [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12)**，非 Mod 路径由 [RollRoleUI](../Assets/Scripts/Runtime/UI/RollRoleUI.cs#L131) 调用 C# 流程；`MOD_MODE` 下保留旧 `ROLLROLE_start`/`ROLLROLE_Reset`/`ROLLROLE_getBonusRole` 调用以兼容 Mod 对 `rollrole.lua` 的覆盖。原脚本主要行为：
 
-- **`ROLLROLE_start`**：播放音乐、决定难度选项（简单/进阶/炼狱/无悔，受周目和 AutoSaveOnly 约束），准备问答。
-- **`ROLLROLE_MakeBeginningCondition`**：按八个问题的答案，用 `CommonSettings.adjustAttr`、`Item.GetItem`、`Role.Generate` 配平主角属性、初始物品和动画。每种出身/选择都有独立分支。
-- **`ROLLROLE_MakeRandomCondition`**（未在本段落完整展示，但紧随其后）：随机修正再平衡。
-- **回调链**：其余入口通过 Lua 闭包把 C# UI 的 `LoadSelection`、`nameInputPanel` 等方法串联起来。这部分混合了交互和游戏过程。
+- **`ROLLROLE_start`**：播放音乐、决定难度选项（简单/进阶/炼狱/无悔，受周目和 AutoSaveOnly 约束），准备问答 → C# `RollRoleService.Start` + `BuildDifficultyOptions`。
+- **`ROLLROLE_MakeBeginningCondition`**：按八个问题的答案，用 `CommonSettings.adjustAttr`、`Item.GetItem`、`Role.Generate` 配平主角属性、初始物品和动画。每种出身/选择都有独立分支 → C# `MakeBeginningCondition`。
+- **`ROLLROLE_MakeRandomCondition`**：随机修正再平衡（3 次 +10、10 次 +1 分配到十项属性）→ C# 静态 `MakeRandomCondition`。
+- **回调链**：其余入口通过 Lua 闭包把 C# UI 的 `LoadSelection`、`nameInputPanel` 等方法串联起来；C# 侧改为 `ShowQuestion` → `ShowInputName` → `ShowHeadSelect` → `Reset` 的显式流程。
 
-**迁移注意点**：
-1. 这里的数值配平无外部数据来源，全部内嵌 Lua。迁移到 C# 时按原样移植即可，但要逐分支写相等性断言。
-2. 难度选项的周目/AutoSaveOnly 分支与 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L122) 的 `Round`/`Rank` 输入有关，是两个需要对齐的入口。
-3. 已有 [RollRoleLuaTests](../Assets/Tests/EditMode/RollRoleLuaTests.cs) 覆盖 `ResetGeneratesCharacterForAvailableDifficulties`，是唯一直接测这个 Lua 入口的测试；迁移后应保留等价断言。
+**迁移验证**：
+
+1. 数值配平按原样移植，[RollRoleServiceTests](../Assets/Tests/EditMode/RollRoleServiceTests.cs) 逐一覆盖 q1–q7 所有选项与难度/周目/AutoSaveOnly 矩阵，并加载真实 `rollrole.lua` 做 Lua-vs-C# 逐分支差分相等断言。
+2. 难度选项的周目/AutoSaveOnly 分支与 [GameEngine.NewGame](../Assets/Scripts/Runtime/Core/GameEngine.cs#L122) 的 `Round`/`Rank` 输入对齐。
+3. 保留 [RollRoleLuaTests](../Assets/Tests/EditMode/RollRoleLuaTests.cs) 等价断言，迁移后仍全部通过。
 
 ## 6. Lua 运行时（xLua 集成点）
 
@@ -79,7 +83,7 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
   - [LuaScriptRuntime](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L21)：环境宿主，独占 `LuaEnv` 生命周期、加载器 [JyGameLuaLoader](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L46)、原始 `Call/Call<T>/CallWithIntReturn`、配置表展开及 Lua 表/回调转换。Mod 模式下以 `jygame/` 开头的模块改走 `ModManager.ModBaseUrlPath/lua/` 覆盖；否则 `Resources.Load("textassets/lua/"+path)`。
   - [LuaTool](../Assets/Scripts/Runtime/Core/Scripting/LuaTool.cs#L13)：jygame 脚本通过 `CS.Game.Core.LuaTool` 调用的桥接工具（LuaTable/LuaFunction ↔ C# 委托/数组）。
   - [LuaItemResultView](../Assets/Scripts/Runtime/Core/Scripting/LuaItemResultView.cs)：旧 Mod Lua 适配视图；`ItemResult.data` 已由 `LuaTable` 改为 [ItemResultData](../Assets/Scripts/Runtime/Item/ItemResultData.cs#L9)，适配器回调期间展开字段/data 为真实 Lua 表并在回调结束时同步回 C#。
-- **业务入口** [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L11)：只保留 `GetConfig*` 缓存与 `Call` 语义转发，不引用 xLua 类型；`Init/Reload` 清缓存后委托封装层。原 5 个 `using XLua` 文件（LuaManager 环境宿主；BattleField/ItemResult/RollRoleUI/LuaTool 协议）已收敛为 `Core/Scripting/` 的 3 个文件：`BattleField.SpritesTable` 改为返回 `object`（运行时为真实 Lua 表），`RollRoleUI.LoadSelection` 以 `object` 接收 Lua 表/函数并在封装层转换。
+- **业务入口** [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L10)：R4 后只保留 `Call` 语义转发与 `Init/Reload` 生命周期转发（重置 `GameConfig` → 委托封装层 → `MOD_MODE` 覆盖配置表），不再持有 `GetConfig*` 缓存，也不引用 xLua 类型。原 5 个 `using XLua` 文件（LuaManager 环境宿主；BattleField/ItemResult/RollRoleUI/LuaTool 协议）已收敛为 `Core/Scripting/` 的 3 个文件：`BattleField.SpritesTable` 改为返回 `object`（运行时为真实 Lua 表），`RollRoleUI.LoadSelection` 以 `object` 接收 Lua 表/函数并在封装层转换。
 
 **5 个 xLua asmref 边界（R3 盘点）**
 
@@ -130,9 +134,9 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 | 步骤 | 动作 | 风险 |
 | --- | --- | --- |
 | 1 | 把 8 个 `_extend` Lua 文件行为 grep 成「回调 → 返回值 + 对传入对象的修改」清单 | 低 |
-| 2 | 把 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L11) 拆成「运行时封装」+「业务入口」两层（未来 HybridCLR 只换前者） | 中 — ✅ R3 已完成，封装层见 [Core/Scripting/](../Assets/Scripts/Runtime/Core/Scripting/) |
-| 3 | rollrole.lua 移植到 C#，逐分支断言相等 | 高（数值、难度分支） |
-| 4 | 补 main.lua 每个配置项的 C# 消费者映射；Config 改进程内 `Dictionary` | 高（几十个键） |
+| 2 | 把 [LuaManager](../Assets/Scripts/Runtime/Core/LuaManager.cs#L10) 拆成「运行时封装」+「业务入口」两层（未来 HybridCLR 只换前者） | 中 — ✅ R3 已完成，封装层见 [Core/Scripting/](../Assets/Scripts/Runtime/Core/Scripting/) |
+| 3 | rollrole.lua 移植到 C#，逐分支断言相等 | 高（数值、难度分支）— ✅ R4 已完成，见 [RollRoleService](../Assets/Scripts/Runtime/UI/RollRoleService.cs#L12) 与 [RollRoleServiceTests](../Assets/Tests/EditMode/RollRoleServiceTests.cs) |
+| 4 | 补 main.lua 每个配置项的 C# 消费者映射；Config 改进程内 `Dictionary` | 高（几十个键）— ✅ R0 映射（[CONFIG_MAP.md](CONFIG_MAP.md)）+ R4 类型化为 [GameConfig](../Assets/Scripts/Runtime/Core/GameConfig.cs#L15) |
 | 5 | 40+ 个 condition / 40+ 个 action 扩展钩子收敛为显式接口（一个 `IExtension`/`Condition` 注册表），让 Mod 免 Lua 参与 | 中 |
 | 6 | 让 Lua 覆盖变成「Mod 脚本」插槽之一，与 HybridCLR 程序集热更并列 | 中 |
 | 7 | 切 HybridCLR；移除 xLua 依赖 | 高（需验证 30 个入口 + 5 个 `using XLua`） |
@@ -141,7 +145,7 @@ C# 通过字符串名调用 30 个 Lua 函数，按归属文件分布：
 
 ## 11. 未解决的事
 
-1. **配置键的消费者映射。** main.lua 里几十个配置，目前只能确认 6 处 C# 引用；其余是死配置还是被别的脚本消费待查。
+1. **配置键的消费者映射。** ✅ 已解决：R0 产出 [CONFIG_MAP.md](CONFIG_MAP.md)（50 键全部有消费者），R4 已类型化为 `GameConfig`。
 2. **39 个「未调用」的辅助 Lua 文件。** `logic/ system/ common/ 3rd/` 不确定是否仍被引用，需要一次「是否被 require」的盘点。
 3. **`test.lua` 和 `main.lua` 的硬编码 files 列表。** `ROOT_getLuaFiles` 已经决定加载 9 文件，但 [LuaScriptRuntime](../Assets/Scripts/Runtime/Core/Scripting/LuaScriptRuntime.cs#L23) 仍硬编码 `main`+`test`。
 4. **多 Mod 并存。** 当前只有 `CurrentMod` 单一上下文，扩展 Mod 前要先定义「谁赢」的合并规则。
